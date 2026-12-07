@@ -1,0 +1,1064 @@
+"use strict";
+/* ============================================================
+   DATA — injected from data_v2.json
+   ============================================================ */
+const CATS=[
+ {id:"star",   name:"恒星",en:"Star", color:"#FFD98A"},
+ {id:"planet", name:"行星 / 矮行星",en:"Planets & Dwarfs", color:"#7EC8FF"},
+ {id:"moon",   name:"天然卫星",en:"Natural Moons", color:"#C9A7FF"},
+ {id:"sat",    name:"人造卫星",en:"Artificial Satellites", color:"#FFD27A"},
+ {id:"station",name:"空间站",en:"Space Stations", color:"#6EE7C8"},
+ {id:"probe",  name:"探测器 / 任务",en:"Probes & Missions", color:"#FF9B9B"},
+ {id:"scope",  name:"望远镜 / 天文台",en:"Telescopes & Observatories", color:"#8FE3F0"},
+ {id:"constellation",name:"星座",en:"Constellations", color:"#FFB8E0"}
+];
+const CATMAP=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const COUNTRIES=[
+ {id:"all",   name:"全部",en:"All",color:"#6EE7C8"},
+ {id:"cn",    name:"中国",en:"China",color:"#FF8E8E"},
+ {id:"us",    name:"美国",en:"USA",color:"#7EC8FF"},
+ {id:"ru",    name:"俄罗斯",en:"Russia",color:"#C9A7FF"},
+ {id:"eu",    name:"欧洲",en:"Europe",color:"#FFD27A"},
+ {id:"jp",    name:"日本",en:"Japan",color:"#6EE7C8"},
+ {id:"intl",  name:"国际合作",en:"International",color:"#8FE3F0"},
+ {id:"nature",name:"自然天体",en:"Natural",color:"#AEBEC8"}
+];
+const CTRYMAP=Object.fromEntries(COUNTRIES.map(c=>[c.id,c]));
+const D=__DATA__;
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N={
+ title:{zh:"宇宙探索<b>星图</b>",en:"Cosmos <b>Explorer</b>"},
+ subtitle:{zh:"Cosmos Explorer · 人类有多大？我们走到哪了？",en:"COSMOS EXPLORER · How far have we gone?"},
+ stars:{zh:"颗星",en:"objects"},
+ lit:{zh:"已点亮",en:"lit"},
+ search:{zh:"搜索星球 / 卫星 / 空间站…",en:"Search planets / moons / stations…"},
+ viewSun:{zh:"太阳系",en:"Solar System"}, viewSky:{zh:"天球",en:"Sky Map"}, viewTimeline:{zh:"时间轴",en:"Timeline"}, viewScale:{zh:"真实尺度",en:"True Scale"},
+ tabSun:{zh:"太阳系",en:"System"}, tabSky:{zh:"天球",en:"Sky"}, tabTl:{zh:"时间轴",en:"Time"}, tabScale:{zh:"尺度",en:"Scale"}, tabGeo:{zh:"近地轨道",en:"Near-Earth"},
+ sunCore:{zh:"太阳 · 太阳系中心",en:"Sun · Centre of the Solar System"},
+ random:{zh:"随机漫游",en:"Random"}, soundOn:{zh:"开",en:"On"}, soundOff:{zh:"关",en:"Off"},
+ help:{zh:"玩法",en:"Guide"},
+ progress:{zh:"探索进度 · Light up the cosmos",en:"Progress · Light up the cosmos"},
+ tips:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
+       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
+ zoomIn:{zh:"放大",en:"Zoom in"}, zoomOut:{zh:"缩小",en:"Zoom out"},
+ zoomLevel:{zh:"缩放倍率",en:"Zoom"},
+ prev:{zh:"上一颗",en:"Prev"}, nextLit:{zh:"下一颗未点亮",en:"Next unlit"},
+ didyouknow:{zh:"冷知识 · DID YOU KNOW",en:"DID YOU KNOW"},
+ lightUp:{zh:"点亮这颗星",en:"Light it up"}, litDone:{zh:"已点亮",en:"Lit"},
+ next:{zh:"下一颗",en:"Next"},
+ timelineTitle:{zh:"人类探索<b>时间轴</b>",en:"Exploration <b>Timeline</b>"},
+ timelineSub:{zh:"1957 → TODAY · SPACE EXPLORATION TIMELINE",en:"1957 → TODAY · SPACE EXPLORATION TIMELINE"},
+ backSky:{zh:"返回星图",en:"Back to sky"}, backSun:{zh:"返回太阳系",en:"Back to solar system"},
+ guide1:{zh:"欢迎来到宇宙探索星图",en:"Welcome to the Cosmos Explorer"},
+ guide1t:{zh:"这里藏着 <b>75 颗星</b>：<b>太阳居中</b>，行星沿真实轨道环绕；向外是比邻星、天狼星、银心、仙女座星系直到可观测宇宙边界，还有真实坐标的星座。<br>拖动旋转，点击星星，点亮属于你的宇宙。",
+          en:"<b>75 objects</b>: the <b>Sun at the centre</b>, planets on real orbits, then Proxima Centauri, Sirius, the Galactic Centre, Andromeda and the observable universe — plus real-coordinate constellations.<br>Drag to rotate, tap a star, and light up your own cosmos."},
+ guide2:{zh:"以太阳为中心探索太阳系",en:"Explore a Sun-centred solar system"},
+ guide2t:{zh:"太阳恒在原点：同心圆环是行星轨道（按真实半长轴排序），向外依次是邻近恒星、银心、星系与可观测宇宙边界，粉色连线是 IAU 星座。<br><b>单指短拖</b>旋转、<b>长按</b>平移、<b>双指捏合</b>放大到 1000×（足以把轨道高度只差数百公里的空间站彻底分开）；切「真实尺度」看各层真实距离与权威出处。",
+          en:"The Sun stays at the origin: concentric rings are planetary orbits, then nearby stars, the Galactic Centre, galaxies and the observable horizon; pink lines are IAU constellations.<br><b>Quick drag</b> rotates, <b>long-press</b> pans, <b>pinch</b> zooms to 1000× (enough to separate stations whose orbits differ by only a few hundred km). Open True Scale for real distances and sources."},
+ panHint:{zh:"平移模式 · 拖动移动画面",en:"Pan mode · drag to move"},
+ guide3:{zh:"点亮你的宇宙",en:"Light up your cosmos"},
+ guide3t:{zh:"点击星星，阅读它的双语档案卡，然后 <b>点亮它</b>。<br>右上角可切换 中 / EN / 双语，试试「随机漫游」！",
+          en:"Tap a star, read its bilingual card, then <b>light it up</b>.<br>Switch 中 / EN / bilingual at top right, or try Random!"},
+ g1:{zh:"开始探索 →",en:"Start exploring →"},g2:{zh:"明白了 →",en:"Got it →"},g3:{zh:"出发吧 →",en:"Let's go →"},
+ toastLit:{zh:"这颗星已经点亮啦 ✦",en:"This star is already lit ✦"},
+ toastMilestone:n=>({zh:`✦ 已点亮 ${n} 颗星！继续保持`,en:`✦ ${n} stars lit! Keep going`}),
+ toastAll:{zh:"所有星星都点亮了！🎉",en:"Every star is lit! 🎉"},
+ toastWin:{zh:"🎉 恭喜！你点亮了整片宇宙！",en:"🎉 You lit up the whole cosmos!"},
+};
+
+let lang=(()=>{try{return localStorage.getItem("cosmos_lang")||"both";}catch(e){return "both";}})();
+function t(key){const v=I18N[key]; if(!v)return key; return typeof v==="function"?v:I18N[key];}
+function tx(key){const v=I18N[key]; if(!v)return key; return v[lang]??v.zh;}
+function applyLang(){
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;const v=I18N[key];if(v&&typeof v!=="function")el.innerHTML=v[lang]??v.zh;});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>{const key=el.dataset.i18nPh;const v=I18N[key];if(v)el.placeholder=v[lang]??v.zh;});
+ document.getElementById("langBtn").textContent=lang==="zh"?"中文":lang==="en"?"EN":"中 / EN";
+ document.getElementById("gBtn").textContent=tx(["g1","g2","g3"][gi]||"g1");
+ renderLegend(); renderFilters(); if(selected)renderCard(BYID[selected]); if(viewMode==="tl")renderTimeline(); if(viewMode==="scale")renderScale();
+ try{localStorage.setItem("cosmos_lang",lang);}catch(e){}
+}
+document.getElementById("langBtn").onclick=()=>{ lang=lang==="zh"?"en":lang==="en"?"both":"zh"; sfxClick(); applyLang(); };
+
+/* ============================================================
+   SETUP
+   ============================================================ */
+const cv=document.getElementById("sky"), ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+const TOTAL=D.length;
+const LKEY="cosmos_explorer_lit_v2";
+let lit=new Set();
+try{ const s=localStorage.getItem(LKEY); if(s) lit=new Set(JSON.parse(s)); }catch(e){}
+function save(){ try{localStorage.setItem(LKEY,JSON.stringify([...lit]));}catch(e){} }
+function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+const R=rng(20261205);
+/* 天球位置来自真实轨道根数：行星用 J2000 平均黄经推进到 2026-12-06，
+   深空天体用赤经赤纬，近地天体围绕地球真实方向分布。距离尺度见「真实尺度」视图。 */
+const EPOCH_DAYS=(Date.UTC(2026,11,6)-Date.UTC(2000,0,1,12))/86400000;
+const EARTH_L=(100.46435+360*EPOCH_DAYS/365.256)*Math.PI/180;
+function trueDir(o,i){
+ const p=o.phys||{}; let ra,dec;
+ if(p.frame==="helio"){
+  ra=((p.L0||0)+360*EPOCH_DAYS/(p.period||365.25))*Math.PI/180;
+  dec=(p.inc||0)*Math.PI/180*.8;
+ }else if(p.frame==="deep"||p.frame==="sky"||p.frame==="constellation"){
+  ra=(p.ra||0)*Math.PI/180; dec=(p.dec||0)*Math.PI/180;
+ }else{
+  ra=EARTH_L+(i%19)*.032; dec=Math.sin(i*2.31)*.17;
+ }
+ return {x:Math.cos(dec)*Math.cos(ra), y:Math.sin(dec), z:Math.cos(dec)*Math.sin(ra)};
+}
+D.forEach((o,i)=>{
+ const d=trueDir(o,i), shell=.84+R()*.24;
+ o.x=d.x*shell; o.y=d.y*shell; o.z=d.z*shell;
+ o.r=(o.star?4.6:3.0)+R()*1.1;
+ o.ph=R()*Math.PI*2; o.sp=.6+R()*.9;
+ o.lit=lit.has(o.id);
+});
+const BYID=Object.fromEntries(D.map(o=>[o.id,o]));
+const BG=Array.from({length:260},()=>({x:R(),y:R(),r:R()*1.3+.2,a:R()*.5+.15,p:R()*6.28}));
+
+/* camera: yaw/pitch rotate, zoom + pan focus */
+/* 缩放边界集中在 ZOOM_MIN/ZOOM_MAX，禁止在别处散写魔数（防止放大不够用 / 复发）
+   上限 1000×：足够把近地天体簇（轨道高度相差仅数百 km）彻底分开，
+   每个天体都能单独点开、单独看清 */
+const ZOOM_MIN=.2, ZOOM_MAX=1000;
+let yaw=-.55,pitch=-.18,zoom=1,tYaw=yaw,tPitch=pitch,tZoom=1;
+let panX=0,panY=0,tPanX=0,tPanY=0;
+let velY=0,velP=0,dragging=false,moved=false,lastX=0,lastY=0;
+let hidden=new Set(), countryFilter="all";
+let selected=null, cardOpen=false, firstOpen=true;
+let soundOn=true, audio=null;
+let viewMode="sun";
+/* 日心视图：黄道面为 x-z 平面，默认略倾斜俯视，太阳恒在原点 */
+const SUN_YAW=-0.38, SUN_PITCH=-1.12;
+/* 默认即日心俯视，不必等平滑过渡 */
+yaw=tYaw=SUN_YAW; pitch=tPitch=SUN_PITCH;
+function coord(o){
+ if(viewMode==="geo"&&o.geo)return [o.geo.x,o.geo.y,o.geo.z];
+ if(viewMode==="sun"&&o.helio)return [o.helio.hx,o.helio.hy,o.helio.hz];
+ return [o.x||0,o.y||0,o.z||0];
+}
+/* 近地轨道视图：地球居中，卫星按真实轨道高度成环，地面台站按真实经纬度贴在表面 */
+const GEO_RADII=[0.19,0.267,0.281,0.291,0.297,0.326,0.329,0.335,0.456,0.813,0.821,0.830,0.840,0.899];
+function drawGeoOrbits(){
+ const earthR=0.155;
+ /* 地球本体：带经纬网感的圆盘 */
+ const p0=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ ctx.save();
+ /* 轨道环（按真实轨道高度排序，越高越大；每个环用其代表天体的真实倾角与升交点） */
+ const seen=new Set();
+ D.forEach(o=>{
+  if(!o.geo||o.geo.alt_km<=0)return;
+  const key=o.geo.r.toFixed(4);
+  if(seen.has(key))return; seen.add(key);
+  const inc=o.geo.inc*Math.PI/180, raan=(o.geo.raan||0)*Math.PI/180;
+  const ci=Math.cos(inc), si=Math.sin(inc), cr=Math.cos(raan), sr=Math.sin(raan);
+  ctx.beginPath(); let started=false;
+  for(let k=0;k<=160;k++){
+   const a=k/160*6.283185;
+   const xo=o.geo.r*Math.cos(a), yo=o.geo.r*Math.sin(a);
+   const y1=yo*ci, z1=yo*si;
+   const x=xo*cr+z1*sr, y=y1, z=-xo*sr+z1*cr;
+   const q=projectXYZ(x,y,z,yaw,pitch,zoom,panX,panY);
+   if(q.z>1.4){started=false;continue;}
+   if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);
+  }
+  ctx.strokeStyle="rgba(110,231,200,.34)"; ctx.lineWidth=1.2; ctx.setLineDash([3,4]); ctx.stroke(); ctx.setLineDash([]);
+ });
+ /* 地球：球面经纬网（按恒定屏幕半径绘制，与缩放无关） */
+ const eR=Math.min(W,H)*.105;
+ const ep0=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ /* 先填球体本体，再叠加经纬网 */
+ {
+  const g0=ctx.createRadialGradient(ep0.x-eR*.22,ep0.y-eR*.22,2,ep0.x,ep0.y,eR);
+  g0.addColorStop(0,"rgba(140,215,255,.62)"); g0.addColorStop(.6,"rgba(40,120,200,.46)"); g0.addColorStop(1,"rgba(20,70,140,.34)");
+  ctx.fillStyle=g0; ctx.beginPath(); ctx.arc(ep0.x,ep0.y,eR,0,6.283); ctx.fill();
+ }
+ const ep=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ const spherePt=(la,lo,r)=>{
+  const x=r*Math.cos(la)*Math.sin(lo), y=r*Math.sin(la), z=r*Math.cos(la)*Math.cos(lo);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  let X=x*cy+z*sy, Z=-x*sy+z*cy;
+  let Y=y*cp-Z*sp; Z=y*sp+Z*cp;
+  const persp=3.2/(3.2+Z);
+  const scale=Math.min(W,H)*.40*zoom;
+  return {x:ep.x+X*scale*persp,y:ep.y-Y*scale*persp,z:Z};
+ };
+ for(let i=1;i<6;i++){
+  const la=-Math.PI/2+i*Math.PI/6;
+  ctx.beginPath(); let st=false;
+  for(let k=0;k<=120;k++){
+   const q=spherePt(la,k/120*2*Math.PI,eR);
+   if(q.z>1.4){st=false;continue;}
+   if(!st){ctx.moveTo(q.x,q.y);st=true;}else ctx.lineTo(q.x,q.y);
+  }
+  ctx.strokeStyle="rgba(200,235,255,.22)"; ctx.lineWidth=1; ctx.stroke();
+ }
+ for(let i=0;i<8;i++){
+  const lo=-Math.PI+i*Math.PI/4;
+  ctx.beginPath(); let st=false;
+  for(let k=0;k<=120;k++){
+   const q=spherePt(-Math.PI/2+k*Math.PI/120,lo,eR);
+   if(q.z>1.4){st=false;continue;}
+   if(!st){ctx.moveTo(q.x,q.y);st=true;}else ctx.lineTo(q.x,q.y);
+  }
+  ctx.strokeStyle="rgba(200,235,255,.18)"; ctx.lineWidth=1; ctx.stroke();
+ }
+ ctx.restore();
+}
+
+/* ============================================================
+   AUDIO
+   ============================================================ */
+function AC(){ if(!audio){ try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;} } if(audio.state==="suspended")audio.resume(); return audio; }
+function tone(freq,dur,type="sine",gain=.06,when=0){
+ if(!soundOn)return; const a=AC(); if(!a)return;
+ const o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.value=freq;
+ g.gain.setValueAtTime(0,a.currentTime+when);
+ g.gain.linearRampToValueAtTime(gain,a.currentTime+when+.01);
+ g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+when+dur);
+ o.connect(g).connect(a.destination); o.start(a.currentTime+when); o.stop(a.currentTime+when+dur+.02);
+}
+function sfxClick(){ tone(660,.12,"sine",.05); tone(990,.18,"sine",.035,.04); }
+function sfxLight(){ [523,659,784,1047].forEach((f,i)=>tone(f,.35,"sine",.05,i*.07)); }
+function sfxWhoosh(){ tone(180,.28,"triangle",.035); tone(280,.35,"sine",.025,.05); }
+function sfxWin(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.7,"sine",.055,i*.12)); }
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,2);
+ W=window.innerWidth; H=window.innerHeight;
+ cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize",resize); resize();
+const particles=[];
+function spawn(x,y,color){ for(let i=0;i<26;i++){ const a=R()*6.28,v=R()*2.4+.5; particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color}); } }
+function visible(o){ return !hidden.has(o.cat)&&(countryFilter==="all"||o.country===countryFilter); }
+function projectXYZ(x,y,z,ya=yaw,pi=pitch,zz=zoom,px=panX,py=panY){
+ const cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi);
+ let X=x*cy+z*sy, Z=-x*sy+z*cy;
+ let Y=y*cp-Z*sp; Z=y*sp+Z*cp;
+ const persp=3.2/(3.2+Z);
+ const scale=Math.min(W,H)*.40*zz;
+ return {x:W/2+px+X*scale*persp, y:H/2+py-Y*scale*persp, z:Z, persp, scale};
+}
+function project(o){ const c=coord(o); return projectXYZ(c[0],c[1],c[2]); }
+/* 同心轨道环：按真实半长轴对数压缩后的半径绘制，顺序与太阳系一致 */
+function drawOrbits(t){
+ const planets=D.filter(o=>o.phys&&o.phys.frame==="helio");
+ ctx.save();
+ planets.forEach((o,idx)=>{
+  const r=o.helio.hr;
+  ctx.beginPath(); let started=false;
+  for(let k=0;k<=120;k++){
+   const a=k/120*6.283185, p=projectXYZ(Math.cos(a)*r,0,Math.sin(a)*r,SUN_YAW,SUN_PITCH,zoom,panX,panY);
+   if(p.z>1.4){started=false;continue;}
+   if(!started){ctx.moveTo(p.x,p.y);started=true;}else ctx.lineTo(p.x,p.y);
+  }
+  const isEarth=o.id==="earth";
+  ctx.strokeStyle=isEarth?"rgba(110,231,200,.46)":`rgba(126,200,255,${.13+(idx%2)*.04})`;
+  ctx.lineWidth=isEarth?1.5:1;
+  ctx.setLineDash(isEarth?[]:[3,5]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+ });
+ ctx.restore();
+}
+/* 太阳：中心恒星，光晕 + 日冕射线 + 双语标签 */
+function drawSun(t){
+ const o=BYID.sun; if(!visible(o)){o._vis=false;return;}
+ const p=project(o);
+ /* 高倍率下光晕封顶，避免放大到 12× 时糊满屏幕；核心仍随倍率温和放大 */
+ const base=Math.max(11,Math.min(20*zoom*p.persp,Math.min(W,H)*.10));
+ const pulse=1+.045*Math.sin(t*1.6);
+ const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,base*7);
+ gr.addColorStop(0,"rgba(255,231,160,.46)"); gr.addColorStop(.18,"rgba(255,190,72,.22)");
+ gr.addColorStop(.48,"rgba(255,150,40,.08)"); gr.addColorStop(1,"rgba(255,150,40,0)");
+ ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(p.x,p.y,base*7,0,6.283); ctx.fill();
+ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(t*.045);
+ for(let i=0;i<16;i++){
+  const a=i/16*6.283, len=base*(1.75+.45*Math.sin(t*2+i));
+  ctx.strokeStyle=`rgba(255,214,120,${.07+.05*Math.sin(t*1.7+i)})`;
+  ctx.lineWidth=1.2; ctx.beginPath();
+  ctx.moveTo(Math.cos(a)*base*1.15,Math.sin(a)*base*1.15);
+  ctx.lineTo(Math.cos(a)*len,Math.sin(a)*len); ctx.stroke();
+ }
+ ctx.restore();
+ const core=ctx.createRadialGradient(p.x-base*.25,p.y-base*.25,0,p.x,p.y,base*pulse);
+ core.addColorStop(0,"#FFFCEB"); core.addColorStop(.45,"#FFE07A"); core.addColorStop(1,"#FF9B3D");
+ ctx.fillStyle=core; ctx.beginPath(); ctx.arc(p.x,p.y,base*pulse,0,6.283); ctx.fill();
+ if(selected==="sun"){ ctx.strokeStyle="#FFF"; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.arc(p.x,p.y,base*2.1+4+Math.sin(t*3)*2,0,6.283); ctx.stroke(); }
+ pushLabel(lang==="en"?"SUN":"太阳",p.x,p.y+base+14,0,"rgba(255,226,160,.95)",{gap:14});
+ o._sx=p.x;o._sy=p.y;o._sr=base*1.6;o._vis=true;
+}
+/* 星座：按真实 J2000 赤经赤纬把亮星投到天球，并连成 IAU 图案 */
+function drawConstellations(t){
+ if(hidden.has("constellation"))return;
+ const cons=D.filter(o=>o.cat==="constellation"&&visible(o));
+ cons.forEach(o=>{
+  const stars=o.sky?.stars||[], lines=o.sky?.lines||[];
+  const pts=stars.map(s=>projectXYZ(s.x,s.y,s.z,yaw,pitch,zoom,panX,panY));
+  const on=stars.map(p=>p.z<=1.3);
+  /* 连线 */
+  ctx.strokeStyle="rgba(255,184,224,.42)"; ctx.lineWidth=1.2;
+  lines.forEach(seg=>{
+   if(!Array.isArray(seg))seg=[seg];
+   for(let i=0;i<seg.length-1;i++){
+    const a=seg[i],b=seg[i+1];
+    if(!on[a]||!on[b])continue;
+    ctx.beginPath(); ctx.moveTo(pts[a].x,pts[a].y); ctx.lineTo(pts[b].x,pts[b].y); ctx.stroke();
+   }
+  });
+  /* 亮星：参考截图的圆圈标记样式 */
+  pts.forEach((p,i)=>{
+   if(!on[i])return;
+   const tw=.75+.25*Math.sin(t*1.5+i);
+   ctx.fillStyle=`rgba(255,240,210,${.85*tw})`;
+   ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,6.28); ctx.fill();
+   ctx.strokeStyle="rgba(255,184,224,.55)"; ctx.lineWidth=1;
+   ctx.beginPath(); ctx.arc(p.x,p.y,6.5,0,6.28); ctx.stroke();
+   if(zoom>=2.6){
+    pushLabel(stars[i].n.split(" ")[0],p.x+9,p.y+2,0,"rgba(255,214,236,.9)",{align:"left",gap:9});
+   }
+  });
+  /* 星座中心标签 */
+  const c=project(o);
+  if(c.z<=1.3&&zoom>=1.4){
+   pushLabel(lang==="en"?o.en:o.n,c.x,c.y-16,0,"rgba(255,184,224,.95)",{gap:16});
+  }
+  o._sx=c.x; o._sy=c.y; o._vis=c.z<=1.3;
+ });
+ D.forEach(o=>{ if(o.cat==="constellation"&&!visible(o))o._vis=false; });
+}
+
+/* 近地轨道视图：地球本体标记（drawGeoOrbits 已绘制球体与经纬网，这里只加标签） */
+function drawEarthMarker(t){
+ const p=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ const r=Math.min(W,H)*.105;
+ pushLabel(lang==="en"?"EARTH":"地球",p.x,p.y+r+12,1,"rgba(190,228,255,.98)",{gap:12});
+}
+/* 层级连线：卫星→母行星、近地天体→地球 */
+function drawHierarchy(pts){
+ const byid=BYID;
+ ctx.lineWidth=1;
+ D.forEach(o=>{
+  if(!visible(o)||o.id==="sun"||!o.helio||!o.helio.parent)return;
+  const par=byid[o.helio.parent], a=pts[par?.id], b=pts[o.id];
+  if(!a||!b||a.z>1.4||b.z>1.4)return;
+  ctx.strokeStyle="rgba(255,217,138,.20)";
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+ });
+}
+function drawBG(t){
+ const g=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.8);
+ g.addColorStop(0,"#0B1A2B"); g.addColorStop(.55,"#071120"); g.addColorStop(1,"#03060D");
+ ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+ const aur=ctx.createLinearGradient(0,H*.15,W,H*.75);
+ aur.addColorStop(0,"rgba(30,120,110,.045)"); aur.addColorStop(.5,"rgba(40,90,150,.03)"); aur.addColorStop(1,"rgba(20,60,120,.02)");
+ ctx.fillStyle=aur; ctx.fillRect(0,0,W,H);
+ for(const s of BG){
+  const a=s.a*(.55+.45*Math.sin(t*s.sp+s.p));
+  ctx.globalAlpha=a; ctx.fillStyle="#CFE8F5";
+  ctx.beginPath(); ctx.arc(s.x*W,s.y*H,s.r,0,6.28); ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+function drawLinks(pts){
+ ctx.lineWidth=1;
+ CATS.forEach(c=>{
+  if(hidden.has(c.id))return;
+  const arr=D.filter(o=>o.cat===c.id&&visible(o));
+  if(countryFilter!=="all")return;
+  ctx.strokeStyle=c.color+"26"; ctx.beginPath();
+  for(let i=0;i<arr.length-1;i++){
+   const a=pts[arr[i].id],b=pts[arr[i+1].id];
+   if(!a||!b||a.z>1||b.z>1)continue;
+   ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+  }
+  ctx.stroke();
+ });
+}
+/* ============================================================
+   标签排布系统：收集 → 按优先级排序 → 矩形碰撞避让 → 绘制
+   高倍率下天体密集，若不做避让，名称会互相压盖成一团（反复出现的视觉缺陷）。
+   ============================================================ */
+const labelQueue=[];
+/* prio: 2=选中 1=已点亮 0=普通；constellation 名称用 0 但单独通道 */
+function pushLabel(text,x,y,prio,color,opts){
+ if(!text)return;
+ labelQueue.push({text,x,y,prio:prio||0,color:color||"rgba(232,244,242,.92)",opt:opts||{}});
+}
+function labelRect(l,tw,fs){
+ const h=fs*1.2;
+ let x=l.x-tw/2,y=l.y-h/2;
+ if(l.opt.align==="left")x=l.x;
+ else if(l.opt.align==="right")x=l.x-tw;
+ /* 四周留出额外安全间距，避免相邻标签视觉上贴在一起 */
+ const pad=3;
+ return {x:x-pad,y:y-pad,w:tw+6+pad*2,h:h+4+pad*2};
+}
+function rectsOverlap(a,b){
+ return !(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
+}
+/* 候选位置：正上方 → 正下方 → 右上 → 右下 → 左上 → 左下 → 右侧 → 左侧 → 上二格 → 下二格 */
+const LBL_CANDS=[[0,-1],[0,1],[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-2],[0,2],[1.6,-1],[-1.6,-1],[1.6,1],[-1.6,1]];
+function flushLabels(){
+ if(!labelQueue.length)return;
+ const fam=getComputedStyle(document.body).fontFamily;
+ /* 字号随倍率放大，高倍率下名称清晰可读 */
+ const fs=Math.max(11,Math.min(19,11+Math.log2(Math.max(1,zoom))*.85));
+ ctx.textBaseline="middle";
+ const items=labelQueue.slice().sort((a,b)=>b.prio-a.prio);
+ const placed=[];
+ /* UI 面板占位：标签不得压在图例/顶栏/底栏/方向盘上 */
+ const uiRects=[];
+ document.querySelectorAll(".legend,.hud,.topbar,.pad,.card.on,.filters").forEach(el=>{
+  if(!el.offsetParent&&getComputedStyle(el).position!=="fixed")return;
+  const b=el.getBoundingClientRect();
+  if(b.width>0&&b.height>0)uiRects.push({x:b.x-4,y:b.y-4,w:b.width+8,h:b.height+8});
+ });
+ for(const l of items){
+  ctx.font="600 "+fs.toFixed(1)+"px "+fam;
+  const tw=ctx.measureText(l.text).width;
+  let done=false;
+  for(const cand of LBL_CANDS){
+   const gap=(l.opt.gap||6);
+   const cx=l.x+cand[0]*gap, cy=l.y+cand[1]*gap;
+   const tmp={x:cx,y:cy,opt:l.opt};
+   const r=labelRect(tmp,tw,fs);
+   if(r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2)continue;
+   let hit=false;
+   for(const p of placed){ if(rectsOverlap(r,p)){hit=true;break;} }
+   if(!hit)for(const u of uiRects){ if(rectsOverlap(r,u)){hit=true;break;} }
+   if(hit)continue;
+   ctx.font="600 "+fs.toFixed(1)+"px "+fam;
+   ctx.textAlign=l.opt.align||"center";
+   ctx.fillStyle=l.color;
+   ctx.fillText(l.text,cx,cy);
+   placed.push(r);
+   done=true;
+   break;
+  }
+  /* 无可用位置则跳过（宁可少一个标签，也不要糊成一团） */
+  if(!done){ /* intentionally dropped */ }
+ }
+ labelQueue.length=0;
+}
+function drawStars(t,pts){
+ const order=[...D].filter(o=>visible(o)&&o.id!=="sun"&&!(viewMode==="geo"&&!o.geo)).sort((a,b)=>(pts[b.id]?.z??0)-(pts[a.id]?.z??0));
+ for(const o of order){
+  const p=pts[o.id]; if(!p||p.z>1.25)continue;
+  const col=CATMAP[o.cat].color;
+  /* 星点半径随缩放对数增长（有上限），高倍率下每个天体都能清楚分辨 */
+  const zr=Math.min(1+Math.max(0,zoom-1)*.16,4.0)*(1+Math.log2(Math.max(1,zoom))*.10);
+  const base=o.r*p.persp*zr*(.85+.15*Math.sin(t*o.sp+o.ph));
+  /* 半径上限按视口比例，但高倍率下同步放宽，避免星点挤成一点 */
+  const R0=Math.max(1.5,Math.min(base,Math.min(W,H)*(.045+Math.min(.06,Math.log2(Math.max(1,zoom))*.012))));
+  const bright=o.lit?1:.62;
+  /* 光晕半径不再随 R0 线性放大（会互相压盖），改为温和倍率并按视口绝对封顶 */
+  const haloR=Math.min(R0*(o.star?3.0:2.2),Math.min(W,H)*.16);
+  const gr=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,haloR);
+  gr.addColorStop(0,hexA(col,(o.lit?.5:.28)*bright));
+  gr.addColorStop(.35,hexA(col,(o.lit?.16:.09)*bright));
+  gr.addColorStop(1,hexA(col,0));
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(p.x,p.y,haloR,0,6.28); ctx.fill();
+  ctx.fillStyle=o.lit?"#FFFFFF":col; ctx.globalAlpha=o.lit?1:.8;
+  ctx.beginPath(); ctx.arc(p.x,p.y,R0*(o.lit?1.15:1),0,6.28); ctx.fill();
+  ctx.globalAlpha=1;
+  if(o.star){ ctx.strokeStyle=hexA(col,.5); ctx.lineWidth=1; ctx.beginPath(); ctx.arc(p.x,p.y,R0*1.75,0,6.28); ctx.stroke(); }
+  if(selected===o.id){
+   ctx.strokeStyle="#FFFFFF"; ctx.lineWidth=1.8;
+   ctx.beginPath(); ctx.arc(p.x,p.y,R0*3+5+Math.sin(t*3)*2,0,6.28); ctx.stroke();
+  }
+  /* 名称标签交给统一避让系统排布（见 labelQueue / flushLabels） */
+  if(zoom>=1.15&&p.x>-60&&p.x<W+60&&p.y>0&&p.y<H){
+   const nm=lang==="en"?(o.en||o.n):o.n;
+   /* 地面台站贴在地球表面，标签向外偏移，避免压住地球本体 */
+   const off=(viewMode==="geo"&&o.geo&&o.geo.alt_km<=0)?22:0;
+   pushLabel(nm,p.x,p.y-R0-6-off,0,(selected===o.id?2:(o.lit?1:0)),col);
+  }
+  o._sx=p.x; o._sy=p.y; o._sr=R0; o._vis=true;
+ }
+ D.forEach(o=>{ if(!visible(o))o._vis=false; });
+}
+function drawParticles(){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.vx*=.96; p.vy*=.96; p.life-=.022;
+  if(p.life<=0){particles.splice(i,1);continue;}
+  ctx.globalAlpha=p.life; ctx.fillStyle=p.color;
+  ctx.beginPath(); ctx.arc(p.x,p.y,2.2*p.life+.6,0,6.28); ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+function hexA(hex,a){ const h=hex.replace("#",""),n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+let last=performance.now();
+function loop(now){
+ const dt=Math.min((now-last)/1000,.05); last=now;
+ if(viewMode==="tl"){ requestAnimationFrame(loop); return; }
+ if(!dragging){ yaw+=velY; pitch+=velP; velY*=.94; velP*=.94; }
+ yaw+=(tYaw-yaw)*.09; pitch+=(tPitch-pitch)*.09;
+ zoom+=(tZoom-zoom)*.09; panX+=(tPanX-panX)*.09; panY+=(tPanY-panY)*.09;
+ pitch=Math.max(-1.35,Math.min(1.35,pitch));
+ tZoom=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,tZoom));
+ drawBG(now/1000);
+ if(viewMode==="sun")drawOrbits(now/1000);
+ if(viewMode==="geo")drawGeoOrbits(now/1000);
+ const pts={}; D.forEach(o=>{pts[o.id]=project(o);});
+ if(viewMode==="sun"){ drawHierarchy(pts); drawSun(now/1000); }
+ else if(viewMode==="geo"){ drawEarthMarker(now/1000); }
+ else drawLinks(pts);
+ if(viewMode!=="geo")drawConstellations(now/1000);
+ drawStars(now/1000,pts); flushLabels(); drawParticles();
+ /* 倍率指示器每帧刷新 */
+ const zl=document.getElementById("zoomLvl");
+ if(zl)zl.textContent="×"+(zoom<10?zoom.toFixed(1):Math.round(zoom));
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ============================================================
+   INTERACTION — focus-anchored zoom
+   ============================================================ */
+function hit(x,y){
+ let best=null,bd=1e9;
+ for(const o of D){
+  if(!visible(o)||!o._vis)continue;
+  const d=Math.hypot(x-o._sx,y-o._sy);
+  if(d<Math.max(o._sr*2.8,18)&&d<bd){bd=d;best=o;}
+ }
+ return best;
+}
+/* 自适应缩放步进：低倍率用小步长（精细），高倍率用大步长（快速抵达上限）。
+   固定步长曾导致「从 1× 想到 60× 要点 26 次」，用户因此认为倍率不够用。 */
+function zoomStep(dir){
+ const z=Math.max(1,zoom);
+ /* 步长随当前倍率的对数增长：每点一次约前进三分之一数量级 */
+ const step=Math.pow(10,1/3);
+ if(dir>0)return z<8?1.45:(z<80?1.9:2.6);
+ return z>500?.30:(z>50?.45:(z>8?.62:.78));
+}
+function zoomAt(factor,ax,ay,instant){
+ const old=tZoom;
+ tZoom=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,tZoom*factor));
+ if(tZoom===old)return;
+ // 用当前渲染状态反推锚点世界坐标，避免平滑插值造成焦点漂移
+ const wx=(ax-W/2-panX)/zoom, wy=(ay-H/2-panY)/zoom;
+ tPanX=ax-W/2-wx*tZoom;
+ tPanY=ay-H/2-wy*tZoom;
+ if(instant){ zoom=tZoom; panX=tPanX; panY=tPanY; }
+}
+let lastTouchX=null,lastTouchY=null;
+function rememberTouch(e){ if(e.touches&&e.touches.length){lastTouchX=e.touches[0].clientX;lastTouchY=e.touches[0].clientY;} }
+function pointers(e){ return [...(e.touches?e.touches:[{clientX:e.clientX,clientY:e.clientY}])].map(t=>({x:t.clientX,y:t.clientY})); }
+let pinchD=0,pinchMid=null;
+/* ===== 统一手势状态机（真机可用） =====
+   · 单指短按拖动 (<HOLD_MS) = 旋转星图
+   · 单指长按 (>=HOLD_MS) 进入平移模式，之后拖动 = 上下左右平移画面
+   · 双指捏合 = 以中点为锚缩放 + 跟随中点平移
+   · 方向键 ✥ = 点击平移，宿主浏览器无法接管
+   旧方案用 pointer 管旋转 / touch 管平移，真机上 pointerdown 早于 touchstart，
+   第二指落下会把 dragging 复位，pointermove 抢先把双指当旋转——合成事件测不出。
+   现在旋转与平移共用同一套 pointer 事件流，由 holdTimer / panMode 严格互斥。 */
+const activePointers=new Set();
+let pinching=false, panMode=false, holdTimer=null, holdPointer=null, panBadge=null;
+const HOLD_MS=420;
+function multiTouch(){ return pinching||activePointers.size>=2; }
+function showPanBadge(on){
+ if(!panBadge){
+  panBadge=document.createElement("div"); panBadge.id="panBadge";
+  panBadge.style.cssText="position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:9997;display:none;padding:7px 15px;border-radius:20px;border:1px solid var(--mint);background:rgba(10,26,38,.94);color:var(--mint);font-size:12.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none";
+  document.body.appendChild(panBadge);
+ }
+ panBadge.textContent=tx("panHint"); panBadge.style.display=on?"block":"none";
+}
+function clearHold(){ if(holdTimer){clearTimeout(holdTimer);holdTimer=null;} }
+function enterPanMode(){
+ panMode=true; dragging=false; velY=velP=0;
+ cv.style.cursor="move"; showPanBadge(true); sfxClick();
+}
+function exitPanMode(){ panMode=false; cv.style.cursor="grab"; showPanBadge(false); }
+cv.addEventListener("pointerdown",e=>{
+ activePointers.add(e.pointerId);
+ if(multiTouch()){ clearHold(); if(panMode)exitPanMode(); dragging=false; velY=velP=0; return; }
+ dragging=true;moved=false;lastX=e.clientX;lastY=e.clientY;
+ clearHold();
+ holdPointer=e.pointerId;
+ holdTimer=setTimeout(()=>{
+  if(activePointers.size===1 && holdPointer===e.pointerId && dragging && !multiTouch()) enterPanMode();
+ },HOLD_MS);
+ cv.setPointerCapture?.(e.pointerId); AC();
+});
+cv.addEventListener("pointermove",e=>{
+ if(activePointers.size!==1||multiTouch())return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ if(panMode){
+  if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+  panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;
+  lastX=e.clientX;lastY=e.clientY; return;
+ }
+ if(!dragging)return;
+ if(Math.abs(dx)+Math.abs(dy)>3){ moved=true; clearHold(); }
+ tYaw-=dx*.005; tPitch+=dy*.005; velY=-dx*.0016; velP=dy*.0016;
+ lastX=e.clientX;lastY=e.clientY;
+});
+cv.addEventListener("pointerup",e=>{
+ clearHold(); activePointers.delete(e.pointerId);
+ const wasPan=panMode; if(wasPan)exitPanMode();
+ if(!dragging)return; dragging=false;
+ if(!moved&&!wasPan){ const o=hit(e.clientX,e.clientY); if(o)select(o); else closeCard(); }
+});
+cv.addEventListener("pointercancel",e=>{ clearHold(); activePointers.delete(e.pointerId); dragging=false; if(panMode)exitPanMode(); });
+/* 滚轮：普通滚轮按方向步进；触控板捏合会带 ctrlKey，按 delta 连续缩放 */
+cv.addEventListener("wheel",e=>{
+ e.preventDefault();
+ const f=e.ctrlKey?Math.exp(-e.deltaY*.01):(e.deltaY>0?zoomStep(-1):zoomStep(1));
+ zoomAt(f,e.clientX,e.clientY,true);
+},{passive:false});
+/* 双指捏合：跟随双指中点平移，并以中点为锚点缩放；阻止浏览器整页缩放 */
+cv.addEventListener("touchstart",e=>{
+ rememberTouch(e);
+ if(e.touches.length===2){
+  e.preventDefault();
+  clearHold(); if(panMode)exitPanMode();
+  pinching=true;
+  const p=pointers(e);
+  pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  pinchMid={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+  dragging=false; velY=velP=0;
+ }
+},{passive:false});
+cv.addEventListener("touchmove",e=>{
+ rememberTouch(e);
+ if(e.touches.length===2&&pinchD){
+  e.preventDefault();
+  const p=pointers(e);
+  const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  const m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+  const dx=m.x-pinchMid.x,dy=m.y-pinchMid.y;
+  panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;
+  zoomAt(d/pinchD,m.x,m.y,true);
+  pinchD=d;pinchMid=m;
+ }
+},{passive:false});
+function endPinch(e){ if(!e.touches||e.touches.length<2){pinchD=0;pinchMid=null;pinching=false;} rememberTouch(e); }
+cv.addEventListener("touchend",endPinch,{passive:true});
+cv.addEventListener("touchcancel",endPinch,{passive:true});
+/* Safari 原生捏合手势：不让浏览器缩放整页，转为星图焦点缩放 */
+let gestureBase=0;
+document.addEventListener("gesturestart",e=>{
+ e.preventDefault(); gestureBase=e.scale||1;
+},{passive:false});
+document.addEventListener("gesturechange",e=>{
+ e.preventDefault();
+ if(!gestureBase)return;
+ zoomAt((e.scale||1)/gestureBase,lastTouchX??W/2,lastTouchY??H/2,true);
+ gestureBase=e.scale||1;
+},{passive:false});
+document.addEventListener("gestureend",e=>{ e.preventDefault(); gestureBase=0; },{passive:false});
+document.addEventListener("wheel",e=>{ if(e.ctrlKey&&!e.target.closest("canvas"))e.preventDefault(); },{passive:false});
+window.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT")return;
+ if(e.key==="ArrowLeft")tYaw-=.12; if(e.key==="ArrowRight")tYaw+=.12;
+ if(e.key==="ArrowUp")tPitch-=.12; if(e.key==="ArrowDown")tPitch+=.12;
+ if(e.key==="+"||e.key==="=")zoomAt(1.12,W/2,H/2); if(e.key==="-")zoomAt(.89,W/2,H/2);
+ if(e.code==="Space"){e.preventDefault();randomPick();}
+ if(e.key==="Escape")closeCard();
+});
+
+/* ============================================================
+   CARD / SELECT
+   ============================================================ */
+const card=document.getElementById("card");
+function flyTo(o){
+ const mobile=innerWidth<=760;
+ if(viewMode==="geo"){
+  /* 近地轨道视图：保持地球居中，平移到目标天体，并放大到可清楚分辨 */
+  const g=o.geo;
+  if(!g)return;
+  tYaw=-.55; tPitch=-.42;
+  tZoom=Math.max(tZoom,Math.min(ZOOM_MAX,3.2));
+  const c=coord(o), base=projectXYZ(c[0],c[1],c[2],tYaw,tPitch,tZoom,0,0);
+  tPanX=(mobile?W*.5:W*.36)-base.x;
+  tPanY=(mobile?H*.42:H*.5)-base.y;
+  return;
+ }
+ if(viewMode==="sun"){
+  /* 日心视图保持俯视，只做平移与放大，避免轨道环被转乱 */
+  tYaw=SUN_YAW; tPitch=SUN_PITCH; tZoom=Math.max(tZoom,2.0);
+  const c=coord(o), base=projectXYZ(c[0],c[1],c[2],SUN_YAW,SUN_PITCH,tZoom,0,0);
+  tPanX=(mobile?W*.5:W*.36)-base.x;
+  tPanY=(mobile?H*.40:H*.5)-base.y;
+  return;
+ }
+ const x=o.x,y=o.y,z=o.z;
+ let ty=Math.atan2(-x,z), tp=Math.atan2(y,Math.hypot(x,z));
+ while(ty-tYaw>Math.PI)ty-=6.283; while(ty-tYaw<-Math.PI)ty+=6.283;
+ tYaw=ty; tPitch=Math.max(-1.2,Math.min(1.2,tp));
+ tZoom=Math.max(tZoom,1.9);
+ /* leave room for the card: shift the focused star away from the panel */
+ tPanX=mobile?0:-Math.min(W*.19,240);
+ tPanY=mobile?-Math.min(H*.22,185):0;
+}
+function selectedIndex(){ return selected?D.findIndex(o=>o.id===selected):-1; }
+function select(o){
+ if(viewMode==="tl"||viewMode==="scale")switchView(o.geo?"geo":"sun");
+ selected=o.id; selectedIndex.cache=null;
+ flyTo(o); sfxWhoosh(); renderCard(o);
+ card.classList.add("on"); cardOpen=true;
+ updateHUD();
+}
+function closeCard(){ card.classList.remove("on"); cardOpen=false; selected=null; }
+function renderCard(o){
+ const c=CATMAP[o.cat], ct=CTRYMAP[o.country];
+ card.style.setProperty("--cc",c.color);
+ document.getElementById("cCat").textContent=lang==="en"?c.en:`${c.name} · ${c.en}`;
+ document.getElementById("cCat").style.color=c.color;
+ document.getElementById("cCat").style.borderColor=c.color;
+ const names=document.getElementById("cNames");
+ if(lang==="en") names.innerHTML=`<div class="enOnly">${o.en}</div><div class="zhSub">${o.n}</div>`;
+ else if(lang==="zh") names.innerHTML=`<h2>${o.n}</h2><div class="en2">${o.en}</div>`;
+ else names.innerHTML=`<h2>${o.n}</h2><div class="en2">${o.en}</div>`;
+ const yr=o.year||o.yr;
+ document.getElementById("cMeta").innerHTML=`<span>◈ ${o.by}</span><span>◷ ${yr}</span><span style="color:${ct.color}">● ${lang==="en"?ct.en:ct.name}</span>`;
+ const org=o.origin||{zh:"自然天体 · 全人类共享",en:"Natural body · shared by humanity"};
+ const ob=document.getElementById("cOrigin"); ob.style.setProperty("--oc",ct.color);
+ ob.innerHTML=`<span class="ol">${lang==="en"?"COUNTRY / AGENCY":"国家 / COUNTRY"}</span><span class="ov">${lang==="en"?org.en:lang==="zh"?org.zh:org.zh+'<span class="oe">'+org.en+'</span>'}</span>`;
+ document.getElementById("cDesc").textContent=o.d;
+ document.getElementById("cDescEn").innerHTML=lang==="zh"?"":`<p class="desc en">${o.dEn}</p>`;
+ document.getElementById("cFacts").innerHTML=o.f.map(f=>`<li>${f}</li>`).join("")+(lang==="zh"?"":o.fEn.map(f=>`<li class="en">${f}</li>`).join(""));
+ document.getElementById("cFun").textContent=o.fun;
+ document.getElementById("cFunEn").textContent=lang==="zh"?"":o.funEn;
+ const lb=document.getElementById("light"),lbl=lb.querySelector("[data-i18n]");
+ lbl.textContent=o.lit?tx("litDone"):tx("lightUp");
+ lb.style.opacity=o.lit?".6":"1";
+ document.getElementById("litTag").textContent=o.lit?"★ "+(lang==="en"?"Lit":"已点亮"):"";
+}
+document.getElementById("close").onclick=closeCard;
+document.getElementById("light").onclick=()=>{
+ const o=BYID[selected]; if(!o)return;
+ if(o.lit){ toast(tx("toastLit")); return; }
+ o.lit=true; lit.add(o.id); save();
+ spawn(o._sx,o._sy,CATMAP[o.cat].color); sfxLight();
+ renderCard(o); updateHUD();
+ if(lit.size===TOTAL){ sfxWin(); finale(); }
+ else if([10,25,40].includes(lit.size)){ const m=I18N.toastMilestone(lit.size); toast(m[lang]??m.zh); }
+};
+document.getElementById("next").onclick=()=>{ const i=selectedIndex(),o=D[(i+1)%TOTAL]; select(o); };
+document.getElementById("prev").onclick=()=>{ const i=selectedIndex(),o=D[(i-1+TOTAL)%TOTAL]; select(o); };
+document.getElementById("nextLit").onclick=()=>{
+ const pool=D.filter(visible); const next=pool.find(o=>!o.lit)||pool[0];
+ if(next)select(next); else toast(tx("toastAll"));
+};
+function randomPick(){
+ const pool=D.filter(o=>visible(o)&&!o.lit);
+ const arr=pool.length?pool:D.filter(visible);
+ if(arr.length)select(arr[Math.floor(Math.random()*arr.length)]);
+}
+document.getElementById("random").onclick=randomPick;
+document.getElementById("reset").onclick=()=>{
+ if(viewMode==="sun"){tYaw=SUN_YAW;tPitch=SUN_PITCH;}else{tYaw=-.55;tPitch=-.18;}
+ tZoom=1;tPanX=0;tPanY=0;
+};
+document.getElementById("zoomIn").onclick=()=>zoomAt(zoomStep(1),W/2,H/2);
+document.getElementById("zoomOut").onclick=()=>zoomAt(zoomStep(-1),W/2,H/2);
+document.getElementById("sound").onclick=e=>{soundOn=!soundOn;e.currentTarget.querySelector("[data-i18n]").textContent=soundOn?tx("soundOn"):tx("soundOff");if(soundOn)sfxClick();};
+
+/* ============================================================
+   HUD / FILTERS / LEGEND / SEARCH
+   ============================================================ */
+function updateHUD(){
+ const n=lit.size,pct=Math.round(n/TOTAL*100);
+ document.getElementById("sTotal").textContent=TOTAL;
+ document.getElementById("sLit").textContent=n;
+ document.getElementById("sPct").textContent=pct+"%";
+ document.getElementById("barTxt").textContent=`${n} / ${TOTAL}`;
+ document.getElementById("fill").style.width=pct+"%";
+ const zl=document.getElementById("zoomLvl");
+ if(zl)zl.textContent="×"+(zoom<10?zoom.toFixed(1):Math.round(zoom));
+ const zm=document.getElementById("zoomMax");
+ if(zm)zm.textContent="/ ×"+ZOOM_MAX;
+ document.querySelectorAll("#legend .chip").forEach(el=>{
+  const id=el.dataset.id;
+  el.querySelector(".n").textContent=D.filter(o=>o.cat===id&&o.lit).length+"/"+D.filter(o=>o.cat===id).length;
+ });
+}
+function renderLegend(){
+ const legend=document.getElementById("legend"); legend.innerHTML="";
+ CATS.forEach(c=>{
+  const el=document.createElement("div");el.className="chip"+(hidden.has(c.id)?" off":"");el.dataset.id=c.id;
+  const nm=lang==="en"?c.en:c.name;
+  el.innerHTML=`<span class="dot" style="background:${c.color};color:${c.color}"></span><span>${nm}</span><span class="n">0/0</span>`;
+  el.onclick=()=>{ if(hidden.has(c.id))hidden.delete(c.id);else hidden.add(c.id); el.classList.toggle("off",hidden.has(c.id)); if(selected&&!visible(BYID[selected]))closeCard(); updateHUD(); if(viewMode==="tl")renderTimeline(); };
+  legend.appendChild(el);
+ });
+}
+function renderFilters(){
+ const box=document.getElementById("filters"); box.innerHTML="";
+ COUNTRIES.forEach(c=>{
+  const el=document.createElement("div");
+  el.className="fchip"+(countryFilter===c.id?" on":"");
+  const bg=countryFilter===c.id?c.color:"transparent";
+  const dot=c.id==="all"?"var(--mint)":c.color;
+  el.innerHTML=`<span class="dot" style="background:${dot};color:${dot}"></span>${lang==="en"?c.en:c.name}${countryFilter===c.id?` <b style="font-size:10px">${D.filter(o=>countryFilter==="all"||o.country===countryFilter).length}</b>`:""}`;
+  el.style.background=bg;
+  el.onclick=()=>{ countryFilter=c.id; sfxClick(); renderFilters(); updateHUD();
+   if(selected&&!visible(BYID[selected]))closeCard();
+   if(viewMode==="tl")renderTimeline();
+  };
+  box.appendChild(el);
+ });
+}
+const q=document.getElementById("q"),res=document.getElementById("results");
+q.oninput=()=>{
+ const v=q.value.trim().toLowerCase();
+ if(!v){res.classList.remove("on");return;}
+ const m=D.filter(o=>o.n.includes(v)||o.en.toLowerCase().includes(v)||o.d.includes(v)||o.dEn.toLowerCase().includes(v)).slice(0,30);
+ res.innerHTML=m.length?m.map(o=>`<div data-id="${o.id}"><span class="dot" style="background:${CATMAP[o.cat].color}"></span>${lang==="en"?o.en:o.n}<small>${lang==="en"?o.n:o.en}</small></div>`).join(""):`<div style="color:#8FA6B4">${lang==="en"?"No match":"没有找到相关星星"}</div>`;
+ res.classList.add("on");
+ res.querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>{select(BYID[el.dataset.id]);res.classList.remove("on");q.value="";});
+};
+q.onkeydown=e=>{ if(e.key==="Enter"){const first=res.querySelector("[data-id]");if(first)first.click();} if(e.key==="Escape"){res.classList.remove("on");q.blur();} };
+document.addEventListener("pointerdown",e=>{ if(!e.target.closest(".search"))res.classList.remove("on"); });
+
+/* ============================================================
+   TIMELINE VIEW
+   ============================================================ */
+const tl=document.getElementById("tl"),tlBody=document.getElementById("tlBody");
+const sc=document.getElementById("sc"),scBody=document.getElementById("scBody");
+function switchView(mode){
+ viewMode=mode;
+ const isTl=mode==="tl", isSc=mode==="scale", isGeo=mode==="geo", isCanvas=(mode==="sky"||mode==="sun"||isGeo), isSun=mode==="sun";
+ tl.classList.toggle("on",isTl); sc.classList.toggle("on",isSc);
+ cv.style.display=isCanvas?"block":"none";
+ document.querySelectorAll(".vtab").forEach(b=>b.classList.toggle("on",b.dataset.view===mode));
+ document.querySelector(".legend").style.display=isCanvas?"flex":"none";
+ document.querySelector(".hud").style.display=isCanvas?"block":"none";
+ document.getElementById("pad").classList.toggle("off",!isCanvas);
+ if(isSun){
+  closeCard(); tYaw=SUN_YAW; tPitch=SUN_PITCH; tZoom=1; tPanX=0; tPanY=0;
+  yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=0; panY=0;
+ }
+ if(isGeo){
+  closeCard(); tYaw=-.55; tPitch=-.42; tZoom=1.9; tPanX=0; tPanY=0;
+  yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=0; panY=0;
+ }
+ if(isTl){ closeCard(); renderTimeline(); }
+ if(isSc){ closeCard(); renderScale(); }
+}
+["sun","sky","tl","scale"].forEach(v=>{
+ const b=document.getElementById("v"+v[0].toUpperCase()+v.slice(1));
+ if(b)b.onclick=()=>{sfxClick();switchView(v);};
+});
+document.getElementById("tlBack").onclick=()=>switchView("sun");
+document.getElementById("scBack").onclick=()=>switchView("sun");
+/* 视图标签按钮：直接切换到对应视图（此前未绑定事件，导致标签页点了没反应） */
+document.querySelectorAll(".vtab").forEach(b=>{
+ b.onclick=()=>{ sfxClick(); switchView(b.dataset.view); };
+});
+function renderScale(){
+ /* fmt 输入统一为米(m)；太阳系对象在调用处把 km 转成 m */
+ const LYm=9.4607304725808e15, AUm=1.495978707e11;
+ const fmt=v=>v===0?"☉ 中心":v>=LYm?(v/LYm).toLocaleString(undefined,{maximumFractionDigits:1})+" ly":v>=1e11?(v/AUm).toFixed(v>=AUm*1000?0:2)+" AU":Math.round(v/1000).toLocaleString()+" km";
+ const dly=o=>{const v=o.phys.dist_ly||((o.phys.dist_m||0)/LYm);return v>=1e9?(v/1e9).toFixed(2)+" Gly":v>=1e6?(v/1e6).toFixed(2)+" Mly":v>=1000?(v/1000).toFixed(2)+" kly":v.toFixed(2)+" ly";};
+ const groups=[
+  {t:{zh:"中心恒星 · 太阳系的主星",en:"Central star · the Sun"},
+   s:"NASA Sun Fact Sheet · 太阳占太阳系总质量的 99.86%",
+   f:o=>o.phys.frame==="star", k:o=>0,
+   m:o=>`日心距 0 AU · G2V 主序星 · 直径约 139.2 万 km`},
+  {t:{zh:"近地轨道 · 人造卫星与空间站",en:"Earth orbit · satellites & stations"},
+   s:"CelesTrak GP 2026-12-03 · 地心距 = 地球半径 6,371 km + 轨道高度",
+   f:o=>o.phys.frame==="geo", k:o=>o.phys.dist_km,
+   m:o=>`倾角 ${o.phys.inc}° · ${o.phys.status==="active"?"在轨":"已退役"} · ${o.phys.epoch||""}`},
+  {t:{zh:"太阳系行星 · 按轨道半长轴由近及远",en:"Solar-system planets · ordered by semi-major axis"},
+   s:"NASA NSSDC Planetary Fact Sheet / JPL J2000 mean orbital elements",
+   f:o=>o.phys.frame==="helio", k:o=>o.phys.a,
+   m:o=>`a = ${o.phys.a.toFixed(3)} AU · e = ${o.phys.e.toFixed(3)} · i = ${o.phys.inc.toFixed(2)}° · 周期 ${Math.round(o.phys.period).toLocaleString()} 天`},
+  {t:{zh:"天然卫星 · 绕母行星的真实轨道半径",en:"Natural moons · real orbital radius"},
+   s:"NASA NSSDC · 轨道半径以 km 计",
+   f:o=>o.phys.frame==="moon", k:o=>o.phys.orbit_km,
+   m:o=>`绕 ${o.phys.parent} · ${Math.round(o.phys.orbit_km).toLocaleString()} km · i = ${o.phys.inc}°`},
+  {t:{zh:"深空探测器与空间望远镜 · 按当前日心距",en:"Deep-space probes & telescopes · heliocentric distance"},
+   s:"NASA/JPL mission status · 旅行者 1 号于 2026-11 越过 1 光日（≈173 AU）",
+   f:o=>o.phys.frame==="deep", k:o=>-o.phys.dist_km,
+   m:o=>`${o.phys.target} · ${o.phys.status} · RA ${o.phys.ra}° / Dec ${o.phys.dec}°`},
+  {t:{zh:"地面天文台 · 地球表面",en:"Ground observatories · Earth surface"},
+   s:"台址经纬度",
+   f:o=>o.phys.frame==="ground", k:o=>o.id,
+   m:o=>`${o.phys.site} · ${o.phys.lat}°, ${o.phys.lon}°`},
+  {t:{zh:"太阳系外恒星 · 邻近的宇宙邻居",en:"Stars beyond the Solar System · our cosmic neighbours"},
+   s:"SIMBAD / Yale Bright Star Catalogue (J2000 RA/Dec) / Gaia DR3 视差距离 · 以太阳为中心",
+   f:o=>o.phys.frame==="sky"&&o.cat!=="scope", k:o=>o.phys.dist_m,
+   m:o=>`距离 ${dly(o)} · RA ${o.phys.ra}° / Dec ${o.phys.dec}° · ${o.phys.src}`},
+  {t:{zh:"星系与宇宙边界 · 从银心到可观测宇宙",en:"Galaxies & cosmic horizon · from the Galactic Centre to the observable universe"},
+   s:"IAU / GRAVITY 2019 / EHT 2022 / Planck 2018 · 距离跨越 8 个数量级",
+   f:o=>o.phys.frame==="sky"&&o.cat==="scope", k:o=>o.phys.dist_m,
+   m:o=>`距离 ${dly(o)} · RA ${o.phys.ra}° / Dec ${o.phys.dec}°`},
+  {t:{zh:"星座 · IAU 标准图案的亮星",en:"Constellations · bright stars of the IAU figures"},
+   s:"SIMBAD / Yale BSC (J2000) · IAU WGSN 星座连线 · 每座按主要亮星中位距离定位",
+   f:o=>o.phys.frame==="constellation", k:o=>o.phys.dist_m,
+   m:o=>`${(o.sky?.stars||[]).length} 颗亮星 · 中位距 ${dly(o)} · ${o.phys.src}`},
+ ];
+ let html="";
+ groups.forEach(g=>{
+  const arr=D.filter(o=>visible(o)&&g.f(o)).sort((a,b)=>g.k(a)-g.k(b));
+  if(!arr.length)return;
+  html+=`<div class="sc-group"><h3>${lang==="en"?g.t.en:g.t.zh}</h3><div class="src">${g.s}</div><div class="sc-axis">`;
+  arr.forEach(o=>{
+   const c=CATMAP[o.cat];
+   const isCosmic=o.phys.frame==="sky"||o.phys.frame==="constellation";
+   const dist=(o.phys.dist_m!==undefined)?o.phys.dist_m:(o.phys.dist_km||0)*1000;
+   const barTxt=isCosmic?dly(o):fmt(dist);
+   html+=`<div class="sc-row" data-id="${o.id}"><span class="bar">${barTxt}</span><span class="dot" style="background:${c.color};color:${c.color}"></span><span class="nm">${lang==="en"?(o.en||o.n):o.n}</span><span class="meta">${g.m(o)}</span><span class="num">${o.phys.src}</span></div>`;
+  });
+  html+=`</div></div>`;
+ });
+ scBody.innerHTML=html;
+ scBody.querySelectorAll(".sc-row").forEach(el=>{ el.onclick=()=>select(BYID[el.dataset.id]); });
+}
+function renderTimeline(){
+ const arr=D.filter(visible);
+ const isNatural=o=>o.cat==="planet"||o.cat==="moon"||o.cat==="star";
+ const years=[...new Set(arr.filter(o=>o.year>0&&!isNatural(o)).map(o=>o.year))].sort((a,b)=>a-b);
+ const ancient=arr.filter(isNatural);
+ let html="";
+ if(ancient.length){
+  html+=`<div class="tl-group tl-ancient"><div class="tl-year">${lang==="en"?"Nature":"远古"}<small>${lang==="en"?"NATURAL BODIES":"自然天体"}</small></div><div class="tl-dot" style="background:#AEBEC8;box-shadow:0 0 14px #AEBEC8"></div><div class="tl-items">`;
+  ancient.forEach(o=>html+=tlItem(o));
+  html+="</div></div>";
+ }
+ years.forEach(y=>{
+  const items=arr.filter(o=>o.year===y);
+  const c=CTRYMAP[items[0].country];
+  html+=`<div class="tl-group"><div class="tl-year">${y}<small>${items.length} ${lang==="en"?"objects":"颗星"}</small></div><div class="tl-dot" style="background:${c.color};box-shadow:0 0 14px ${c.color}"></div><div class="tl-items">`;
+  items.forEach(o=>html+=tlItem(o));
+  html+="</div></div>";
+ });
+ tlBody.innerHTML=html||`<div style="text-align:center;color:#8FA6B4;padding:60px 0">${lang==="en"?"No objects match this filter":"当前筛选下没有星星"}</div>`;
+ tlBody.querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>select(BYID[el.dataset.id]));
+ tlBody.scrollTop=0;
+}
+function tlItem(o){
+ const c=CTRYMAP[o.country],cat=CATMAP[o.cat];
+ const nm=lang==="en"?o.en:o.n, sub=lang==="en"?o.n:o.en;
+  const cn=lang==="en"?c.en:c.name, ct=lang==="en"?cat.en:cat.name;
+  const yr=o.year&&o.cat!=="planet"&&o.cat!=="moon"?` · ${o.year}`:"";
+  return `<div class="tl-item" data-id="${o.id}"><div class="t"><i style="background:${c.color}"></i>${nm}${o.lit?" ★":""}</div><div class="e">${sub}</div><div class="c">${cn} · ${ct}${yr}</div></div>`;
+}
+
+/* ============================================================
+   GUIDE / TOAST / FINALE
+   ============================================================ */
+const veil=document.getElementById("veil"),gBig=document.getElementById("gBig"),gTitle=document.getElementById("gTitle"),gText=document.getElementById("gText"),gBtn=document.getElementById("gBtn");
+const steps=[
+ ["🌌",()=>tx("guide1"),()=>tx("guide1t"),"g1"],
+ ["🖐️",()=>tx("guide2"),()=>tx("guide2t"),"g2"],
+ ["✦",()=>tx("guide3"),()=>tx("guide3t"),"g3"]
+];
+let gi=0;
+function showGuide(i){ const s=steps[i]; gBig.textContent=s[0];gTitle.innerHTML=s[1]();gText.innerHTML=s[2]();gBtn.textContent=tx(s[3]);
+ document.getElementById("gDots").innerHTML=steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(""); }
+document.getElementById("help").onclick=()=>{gi=0;showGuide(0);veil.classList.add("on");};
+gBtn.onclick=()=>{ sfxClick(); if(gi<steps.length-1){gi++;showGuide(gi);}else{veil.classList.remove("on");firstOpen=false;} };
+if(firstOpen){ setTimeout(()=>{showGuide(0);veil.classList.add("on");},700); }
+let toastT=null;
+function toast(msg){ const el=document.getElementById("toast");el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600); }
+function finale(){
+ toast(tx("toastWin"));
+ const box=document.getElementById("confetti");
+ for(let i=0;i<90;i++){
+  const d=document.createElement("div");
+  const col=["#6EE7C8","#7EC8FF","#C9A7FF","#FFD27A","#FF9B9B"][Math.floor(R()*5)];
+  d.style.cssText=`position:absolute;left:${R()*100}%;top:-20px;width:${4+R()*5}px;height:${8+R()*8}px;background:${col};opacity:.9;transform:rotate(${R()*360}deg)`;
+  box.appendChild(d);
+  const dur=2600+R()*2200, dx=(R()-.5)*220;
+  d.animate([{transform:`translate(0,0) rotate(0deg)`,opacity:1},{transform:`translate(${dx}px,${H+60}px) rotate(${720+R()*720}deg)`,opacity:.2}],{duration:dur,easing:"ease-in"});
+  setTimeout(()=>d.remove(),dur);
+ }
+}
+/* ===== 方向控制盘：点击平移，长按连续平移 =====
+   走 pointer/click，宿主浏览器无法把它当成整页缩放手势。 */
+(function(){
+ const pad=document.getElementById("pad"),toggle=document.getElementById("padToggle");
+ if(!pad||!toggle)return;
+ toggle.onclick=e=>{ e.stopPropagation(); sfxClick(); pad.classList.toggle("on"); };
+ let hold=null,repeat=null;
+ const step=dir=>{
+  const S=64; let dx=0,dy=0;
+  if(dir==="l")dx=-S; else if(dir==="r")dx=S;
+  else if(dir==="u")dy=-S; else if(dir==="d")dy=S;
+  panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;
+ };
+ pad.querySelectorAll("[data-pad]").forEach(b=>{
+  const go=e=>{
+   e.preventDefault(); e.stopPropagation();
+   step(b.dataset.pad);
+   clearTimeout(hold);clearInterval(repeat);
+   hold=setTimeout(()=>{repeat=setInterval(()=>step(b.dataset.pad),80);},360);
+  };
+  const stop=()=>{ clearTimeout(hold);clearInterval(repeat);hold=repeat=null; };
+  b.addEventListener("pointerdown",go);
+  ["pointerup","pointerleave","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,stop));
+ });
+})();
+
+applyLang(); updateHUD(); renderFilters(); renderLegend();
+
+/* ============================================================
+   NATIVE ZOOM GUARD — 阻止宿主环境把双指变成整页缩放
+   ============================================================ */
+function blockNativeZoom(e){
+ if(e.type==="wheel"){
+  if(e.ctrlKey||e.metaKey)e.preventDefault();
+  return;
+ }
+ if(e.type==="touchstart"||e.type==="touchmove"||e.type==="touchend"){
+  /* canvas 是纯交互区：连第一根手指也拦，杜绝双击放大与原生手势接管 */
+  if(e.target===cv||e.target.closest?.("canvas")){ e.preventDefault(); return; }
+  if(e.touches&&e.touches.length>=2)e.preventDefault();
+ }
+}
+["touchstart","touchmove","touchend"].forEach(t=>window.addEventListener(t,blockNativeZoom,{passive:false,capture:true}));
+window.addEventListener("wheel",blockNativeZoom,{passive:false,capture:true});
+["gesturestart","gesturechange","gestureend"].forEach(t=>window.addEventListener(t,e=>e.preventDefault(),{passive:false,capture:true}));
+/* 宿主预览面板若仍强制整页缩放：先自动复位，仍异常则显示一键复位。
+   点亮进度存在 localStorage，重载不丢；sessionStorage 标记防止无限重载。 */
+(function(){
+ const KEY="cosmos_auto_reset";
+ let autoAllowed=true;
+ try{ autoAllowed=!sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(e){}
+ const btn=document.createElement("button");
+ btn.id="zoomReset"; btn.textContent="↺ 复位视图";
+ btn.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:none;padding:10px 18px;border-radius:22px;border:1px solid var(--mint);background:#0E1E2C;color:#E8F4F2;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.6)";
+ btn.onclick=()=>{ try{sessionStorage.removeItem(KEY);}catch(e){} location.reload(); };
+ document.body.appendChild(btn);
+ let bad=0, reloading=false;
+ const forceReset=()=>{
+  const m=document.querySelector('meta[name="viewport"]');
+  if(m)m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
+  try{window.scrollTo(0,0);}catch(e){}
+  try{document.documentElement.style.zoom='';document.body.style.zoom='';}catch(e){}
+ };
+ const check=()=>{
+  const s=window.visualViewport?.scale||1;
+  const abnormal=Math.abs(s-1)>.02;
+  btn.style.display=abnormal?"block":"none";
+  if(abnormal){
+   bad++; forceReset();
+   if(bad>=6&&autoAllowed&&!reloading){
+    reloading=true;
+    try{sessionStorage.setItem(KEY,'1');}catch(e){}
+    location.reload();
+   }
+  }else bad=0;
+ };
+ window.visualViewport?.addEventListener("resize",check);
+ window.visualViewport?.addEventListener("scroll",check);
+ window.addEventListener("resize",check);
+ setInterval(check,120); check();
+})();

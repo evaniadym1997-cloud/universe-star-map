@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>宇宙探索星图 · COSMOS EXPLORER</title>
+<style>
+:root{
+  --mint:#6EE7C8; --mint-dim:#3BAF98; --ink:#E8F4F2; --muted:#8FA6B4;
+  --bg0:#04070E; --bg1:#0A1524; --glass:rgba(14,30,44,.72); --line:rgba(110,231,200,.22);
+  --cn:#FF8E8E; --us:#7EC8FF; --ru:#C9A7FF; --eu:#FFD27A; --jp:#6EE7C8; --intl:#8FE3F0; --nature:#AEBEC8;
+  --font: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg0);font-family:var(--font);color:var(--ink);user-select:none;touch-action:none;overscroll-behavior:none}
+#app{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+
+/* ---------- top bar ---------- */
+.top{position:absolute;top:0;left:0;right:0;padding:18px 26px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;pointer-events:none;z-index:6;
+  background:linear-gradient(180deg,rgba(4,7,14,.9),rgba(4,7,14,0))}
+.brand{pointer-events:auto;min-width:0}
+.brand h1{margin:0;font-size:24px;letter-spacing:.5px;font-weight:700;white-space:nowrap}
+.brand h1 b{color:var(--mint);font-weight:700}
+.brand .en{font-size:10px;letter-spacing:2.4px;color:var(--muted);margin-top:3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.stat{display:flex;gap:14px;margin-top:9px;font-size:11.5px;color:var(--muted)}
+.stat b{color:var(--ink);font-size:15px;margin-right:3px;font-variant-numeric:tabular-nums}
+.tools{pointer-events:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.search{position:relative}
+.search input{width:190px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:0 14px 0 34px;font-size:12.5px;font-family:var(--font);outline:none;backdrop-filter:blur(10px)}
+.search input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(110,231,200,.12)}
+.search input::placeholder{color:#6D8493}
+.search .ic{position:absolute;left:12px;top:10px;color:var(--mint);font-size:15px}
+.results{position:absolute;top:46px;right:0;width:270px;max-height:min(52vh,460px);overflow:auto;touch-action:pan-y;background:#0E1E2C;border:1px solid var(--line);border-radius:14px;display:none;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.results.on{display:block}
+.results div{padding:9px 13px;font-size:12.5px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.results div:hover{background:rgba(110,231,200,.12)}
+.results .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.results small{color:var(--muted);margin-left:auto}
+.btn{height:40px;min-width:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12.5px;font-family:var(--font);cursor:pointer;backdrop-filter:blur(10px);transition:.18s;white-space:nowrap}
+.btn:hover{border-color:var(--mint);background:rgba(110,231,200,.12)}
+.btn:active{transform:scale(.96)}
+.btn.mint{background:var(--mint);color:#05231C;border-color:var(--mint);font-weight:700}
+.btn.mint:hover{background:#8AF0D6}
+.btn.active{background:rgba(110,231,200,.2);border-color:var(--mint);color:var(--mint)}
+.viewtabs{display:flex;gap:2px;padding:3px;border-radius:22px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px)}
+.vtab{height:32px;min-width:32px;padding:0 10px;border:0;border-radius:18px;background:transparent;color:var(--muted);font-size:12px;font-family:var(--font);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:.18s}
+.vtab:hover{color:var(--ink)}
+.vtab.on{background:rgba(110,231,200,.2);color:var(--mint);font-weight:700}
+
+/* ---------- filter bar ---------- */
+.filters{position:absolute;top:112px;left:26px;right:26px;display:flex;gap:7px;flex-wrap:wrap;z-index:6;pointer-events:none}
+.filters .fchip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(10,21,36,.62);color:#B9CCD6;font-size:11.5px;cursor:pointer;backdrop-filter:blur(8px);transition:.18s}
+.filters .fchip:hover{border-color:rgba(255,255,255,.3)}
+.filters .fchip.on{color:#05231C;font-weight:700;border-color:transparent}
+.filters .fchip .dot{width:7px;height:7px;border-radius:50%;box-shadow:0 0 7px currentColor}
+
+/* ---------- legend ---------- */
+.legend{position:absolute;left:26px;top:50%;transform:translateY(-40%);display:flex;flex-direction:column;gap:8px;z-index:5}
+.chip{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(10,21,36,.55);color:var(--ink);font-size:12px;cursor:pointer;backdrop-filter:blur(8px);transition:.18s}
+.chip:hover{border-color:rgba(255,255,255,.28)}
+.chip.off{opacity:.3}
+.chip .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 9px currentColor}
+.chip .n{margin-left:auto;color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
+
+/* ---------- bottom HUD ---------- */
+.hud{position:absolute;left:0;right:0;bottom:0;padding:16px 26px 40px;z-index:5;pointer-events:none;
+  background:linear-gradient(0deg,rgba(4,7,14,.92),rgba(4,7,14,0))}
+.bar{pointer-events:auto;max-width:520px;margin:0 auto 10px}
+.bar .lab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:5px}
+.bar .lab b{color:var(--mint)}
+.track{height:5px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
+.fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--mint-dim),var(--mint));box-shadow:0 0 12px var(--mint);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.zoomrow{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.zoomrow .zlabel{opacity:.75}
+.zoomrow b{color:var(--mint);font-size:12.5px;font-weight:700}
+.zoomrow .zmax{opacity:.5;font-size:10px}
+.tips{text-align:center;font-size:11px;color:#7C93A1;margin-bottom:10px}
+.tips kbd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:1px 5px;font-size:10px;font-family:var(--font)}
+.bottom{pointer-events:auto;display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- pan arrow pad：宿主接管手势时的兜底 ---------- */
+.pad{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:9;display:grid;grid-template-columns:46px;grid-template-rows:46px;gap:3px;opacity:.95}
+.pad.off{display:none}
+.pad.on{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
+.pad-btn{display:none;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:rgba(10,26,38,.86);color:var(--mint);font-size:17px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;user-select:none;backdrop-filter:blur(8px)}
+.pad-btn:hover{border-color:var(--mint)}
+.pad-btn:active{background:rgba(110,231,200,.3);border-color:var(--mint)}
+.pad .pad-c{display:flex;grid-area:1/1;font-size:20px}
+.pad.on .pad-btn{display:flex}
+.pad.on .pad-u{grid-area:1/2}
+.pad.on .pad-l{grid-area:2/1}
+.pad.on .pad-c{grid-area:2/2}
+.pad.on .pad-r{grid-area:2/3}
+.pad.on .pad-d{grid-area:3/2}
+
+/* ---------- card (right side on desktop, bottom sheet on mobile) ---------- */
+.card{position:absolute;z-index:20;right:3.5%;top:50%;width:min(410px,calc(100vw - 28px));max-height:min(86vh,720px);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(160deg,rgba(18,38,54,.985),rgba(9,20,33,.99));border:1px solid var(--line);border-radius:20px;
+  padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.75),0 0 0 1px rgba(110,231,200,.05) inset;
+  backdrop-filter:blur(18px);opacity:0;transform:translateY(-46%) scale(.97);pointer-events:none;transition:opacity .28s,transform .28s cubic-bezier(.2,.9,.25,1)}
+.cardBody{flex:1;min-height:0;overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--mint-dim) transparent;padding-right:4px}
+.card.on{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;background:var(--cc,var(--mint))}
+.card .cat{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.8px;color:var(--cc);border:1px solid var(--cc);border-radius:11px;padding:4px 9px}
+.card h2{margin:12px 0 1px;font-size:24px;line-height:1.2}
+.card .en2{font-size:12.5px;color:var(--muted);letter-spacing:.6px}
+.card .enOnly{font-size:23px;color:var(--ink);margin:12px 0 1px}
+.card .zhSub{font-size:12px;color:var(--muted);margin-bottom:2px}
+.meta{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.meta span{font-size:10.5px;color:#B9CCD6;background:rgba(255,255,255,.06);border-radius:9px;padding:4px 8px}
+.origin{margin:2px 0 12px;padding:9px 12px;border-radius:11px;border-left:3px solid var(--oc,var(--mint));
+  background:linear-gradient(90deg,rgba(110,231,200,.13),rgba(110,231,200,.03));display:flex;flex-direction:column;gap:3px}
+.origin .ol{font-size:9px;letter-spacing:1.4px;font-weight:700;color:var(--mint)}
+.origin .ov{font-size:13px;font-weight:700;line-height:1.45;color:#F0FAF7}
+.origin .oe{display:block;font-size:10.5px;font-weight:400;line-height:1.45;color:#9FB9C5;margin-top:2px}
+.desc{font-size:12.8px;line-height:1.7;color:#D6E5EA;margin:4px 0 10px}
+.desc.en{color:#A9C6D2;font-size:12px;font-style:italic}
+.enBlock{border-left:2px solid rgba(110,231,200,.35);padding-left:10px;margin:0 0 12px}
+.enBlock .desc{margin-bottom:0}
+.facts{list-style:none;padding:0;margin:0 0 12px}
+.facts li{position:relative;padding:6px 0 6px 16px;font-size:12.2px;line-height:1.55;color:#C3D5DD;border-bottom:1px dashed rgba(255,255,255,.07)}
+.facts li::before{content:"✦";position:absolute;left:0;color:var(--cc);font-size:10px}
+.facts li.en{color:#9FBBCA;font-style:italic;font-size:11.5px;border-bottom:none;padding-top:2px}
+.fun{font-size:12px;line-height:1.6;color:#05231C;background:linear-gradient(135deg,var(--mint),#9DF0DC);border-radius:12px;padding:11px 13px;margin-bottom:14px}
+.fun b{display:block;font-size:9.5px;letter-spacing:.8px;opacity:.72;margin-bottom:3px}
+.fun .en{display:block;margin-top:5px;font-style:italic;opacity:.88}
+.card .row{display:flex;gap:8px;flex:0 0 auto;padding:12px 0 2px;margin-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.card .row .btn{flex:1;height:44px;border-radius:13px}
+.x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:15px;cursor:pointer;line-height:1}
+.x:hover{background:rgba(255,255,255,.14)}
+.lit-tag{position:absolute;top:16px;right:52px;font-size:10.5px;color:var(--mint)}
+
+/* ---------- timeline view ---------- */
+.tl{position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 50% 20%,#0B1A2B,#04070E 75%);display:none;flex-direction:column;padding:16px 0 0}
+.tl.on{display:flex}
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 26px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.tl-head h2{margin:0;font-size:19px}.tl-head h2 b{color:var(--mint)}
+.tl-head .sub{font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.tl-body{flex:1;overflow:auto;touch-action:pan-y;padding:26px 26px 60px;scrollbar-width:thin;scrollbar-color:var(--mint-dim) transparent}
+.tl-group{position:relative;margin:0 auto 30px;max-width:1120px;padding-left:120px}
+.tl-group::before{content:"";position:absolute;left:96px;top:12px;bottom:-30px;width:1px;background:linear-gradient(180deg,rgba(110,231,200,.5),rgba(110,231,200,.06))}
+.tl-year{position:absolute;left:0;top:2px;width:78px;text-align:right;color:var(--mint);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.tl-year small{display:block;font-size:9px;color:var(--muted);font-weight:400;letter-spacing:0;margin-top:2px}
+.tl-dot{position:absolute;left:91px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.tl-items{display:flex;gap:10px;flex-wrap:wrap}
+.tl-item{min-width:150px;max-width:210px;padding:11px 13px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(14,30,44,.72);cursor:pointer;transition:.18s;backdrop-filter:blur(8px)}
+.tl-item:hover{border-color:var(--mint);background:rgba(110,231,200,.1);transform:translateY(-2px)}
+.tl-item .t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.tl-item .t i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.tl-item .e{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+.tl-item .c{font-size:9.5px;color:#8FA6B4;margin-top:6px}
+.tl-ancient .tl-year{font-size:15px;color:#AEBEC8;line-height:1.3}
+
+/* ---------- true-scale view ---------- */
+.sc{position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 50% 12%,#0C1D30,#04070E 76%);display:none;flex-direction:column;padding:16px 0 0}
+.sc.on{display:flex}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 26px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sc-head h2{margin:0;font-size:19px}.sc-head h2 b{color:var(--mint)}
+.sc-head .sub{font-size:10.5px;color:var(--muted);letter-spacing:.4px;margin-top:3px}
+.sc-body{flex:1;overflow:auto;touch-action:pan-y;padding:22px 26px 60px;scrollbar-width:thin;scrollbar-color:var(--mint-dim) transparent}
+.sc-group{max-width:1120px;margin:0 auto 28px}
+.sc-group h3{font-size:15px;margin:0 0 3px;color:var(--ink)}
+.sc-group .src{font-size:10px;color:var(--muted);margin-bottom:12px}
+.sc-axis{position:relative;padding-left:104px;border-left:1px solid rgba(110,231,200,.24);margin-left:96px}
+.sc-row{position:relative;display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(14,30,44,.66);cursor:pointer;transition:.18s}
+.sc-row:hover{border-color:var(--mint);background:rgba(110,231,200,.1);transform:translateX(2px)}
+.sc-row .bar{position:absolute;left:-104px;width:94px;text-align:right;font-size:10px;color:var(--mint);font-variant-numeric:tabular-nums}
+.sc-row .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;box-shadow:0 0 9px currentColor}
+.sc-row .nm{font-size:13px;font-weight:600;min-width:148px}
+.sc-row .meta{font-size:11px;color:var(--muted);flex:1;line-height:1.5}
+.sc-row .num{font-size:9.5px;color:#6D8493;white-space:nowrap}
+
+/* ---------- overlay guide ---------- */
+.veil{position:absolute;inset:0;z-index:30;background:rgba(3,6,12,.8);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.veil.on{display:flex}
+.guide{max-width:520px;width:100%;text-align:center}
+.guide .big{font-size:36px;margin-bottom:6px}
+.guide h3{font-size:22px;margin:0 0 8px}
+.guide p{font-size:13.5px;line-height:1.8;color:#B9CCD6;margin:0 0 20px}
+.guide .dots{display:flex;gap:7px;justify-content:center;margin-top:16px}
+.guide .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}
+.guide .dots i.on{background:var(--mint);width:20px;border-radius:4px}
+
+/* ---------- toast / finale ---------- */
+.toast{position:absolute;left:50%;top:170px;transform:translate(-50%,-14px);z-index:25;padding:11px 20px;border-radius:22px;
+  background:rgba(110,231,200,.14);border:1px solid var(--mint);color:var(--mint);font-size:13px;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:28;overflow:hidden}
+
+@media(max-width:760px){
+  .top{padding:12px 14px;flex-direction:column;gap:9px}
+  .brand h1{font-size:19px}
+  .brand .en{font-size:8.5px;letter-spacing:1px;max-width:220px}
+  .stat{gap:9px;font-size:10px;margin-top:6px}.stat b{font-size:13px}
+  .tools{max-width:100%;width:100%;justify-content:flex-start;gap:6px}
+  .search input{width:150px;height:36px;font-size:11.5px}
+  .btn{height:36px;padding:0 10px;font-size:11px}
+  .viewtabs{padding:2px;gap:0}
+  .vtab{height:30px;min-width:30px;padding:0 7px;font-size:12px}
+  .vtab span{display:none}
+  .filters{top:auto;bottom:118px;left:10px;right:10px;gap:5px}
+  .filters .fchip{padding:5px 9px;font-size:10px}
+  .legend{left:8px;top:44%;gap:5px}
+  .pad{right:8px;top:42%;grid-template-columns:42px;grid-template-rows:42px}
+  .pad.on{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
+  .pad-btn{width:42px;height:42px;font-size:16px}
+  .chip{padding:5px 8px;font-size:10.5px}.chip .n{font-size:9px}
+  .tips{font-size:9.5px}
+  .card{left:50%;right:auto;top:auto;bottom:10px;width:calc(100vw - 20px);max-height:56vh;padding:16px;
+    transform:translate(-50%,24px) scale(.97)}
+  .card .fun{margin-bottom:6px}
+  .card .row{padding:9px 0 0}
+  .card.on{transform:translate(-50%,0) scale(1)}
+  .card h2{font-size:21px}.card .enOnly{font-size:20px}
+  .tl-head{padding:0 14px 10px}.tl-head h2{font-size:16px}
+  .tl-body{padding:18px 12px 50px}
+  .tl-group{padding-left:74px}.tl-group::before{left:56px}
+  .tl-year{width:52px;font-size:17px}.tl-dot{left:51px}
+  .tl-item{min-width:130px;padding:9px 11px}
+  .sc-head{padding:0 14px 10px}.sc-head h2{font-size:16px}.sc-head .sub{font-size:9px}
+  .sc-body{padding:18px 12px 50px}.sc-axis{padding-left:70px;margin-left:64px}
+  .sc-row{padding:7px 9px;flex-wrap:wrap}.sc-row .bar{left:-70px;width:64px;font-size:8.5px}
+  .sc-row .nm{min-width:0;font-size:12px}.sc-row .meta{font-size:10px;flex:1 1 100%;padding-left:20px}
+  .sc-row .num{font-size:8.5px}
+  .toast{top:150px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="sky"></canvas>
+
+  <div class="top">
+    <div class="brand">
+      <h1 data-i18n="title">宇宙探索<b>星图</b></h1>
+      <div class="en" data-i18n="subtitle">Cosmos Explorer · 人类有多大？我们走到哪了？</div>
+      <div class="stat">
+        <span><b id="sTotal">0</b><span data-i18n="stars">颗星</span></span>
+        <span><span data-i18n="lit">已点亮</span> <b id="sLit">0</b></span>
+        <span id="sPct">0%</span>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <span class="ic">⌕</span>
+        <input id="q" data-i18n-ph="search" placeholder="搜索星球 / 卫星 / 空间站…" autocomplete="off">
+        <div class="results" id="results"></div>
+      </div>
+      <div class="viewtabs">
+        <button class="vtab on" id="vSun" data-view="sun" title="太阳系">☉ <span data-i18n="tabSun">太阳系</span></button>
+        <button class="vtab" id="vSky" data-view="sky" title="天球">✧ <span data-i18n="tabSky">天球</span></button>
+        <button class="vtab" id="vGeo" data-view="geo" title="近地轨道">🛰 <span data-i18n="tabGeo">近地</span></button>
+        <button class="vtab" id="vTl" data-view="tl" title="时间轴">▤ <span data-i18n="tabTl">时间轴</span></button>
+        <button class="vtab" id="vScale" data-view="scale" title="真实尺度">⌖ <span data-i18n="tabScale">尺度</span></button>
+      </div>
+      <button class="btn" id="langBtn" title="语言">中 / EN</button>
+      <button class="btn mint" id="random">✦ <span data-i18n="random">随机漫游</span></button>
+      <button class="btn" id="sound" title="音效">♪ <span data-i18n="soundOn">开</span></button>
+      <button class="btn" id="help" title="玩法">? <span data-i18n="help">玩法</span></button>
+      <button class="btn" id="reset" title="重置视角">⟲</button>
+    </div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+  <div class="legend" id="legend"></div>
+
+  <div class="hud">
+    <div class="bar">
+      <div class="lab"><span data-i18n="progress">探索进度 · Light up the cosmos</span><b id="barTxt">0 / 0</b></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="zoomrow"><span class="zlabel" data-i18n="zoomLevel">倍率</span><b id="zoomLvl">×1</b><span class="zmax" id="zoomMax">/ ×1000</span></div>
+    </div>
+    <div class="tips" data-i18n="tips">拖动旋转 · 滚轮 / 双指缩放（对准星星） · 点击查看 · <kbd>空格</kbd>随机 · <kbd>Esc</kbd>关闭</div>
+    <div class="bottom">
+      <button class="btn" id="zoomOut">− <span data-i18n="zoomOut">缩小</span></button>
+      <button class="btn" id="zoomIn">+ <span data-i18n="zoomIn">放大</span></button>
+      <button class="btn" id="prev">◀ <span data-i18n="prev">上一颗</span></button>
+      <button class="btn" id="nextLit"><span data-i18n="nextLit">下一颗未点亮</span> ▶</button>
+    </div>
+  </div>
+
+  <div class="pad" id="pad">
+    <button class="pad-btn pad-u" data-pad="u" title="上移 / up">▲</button>
+    <button class="pad-btn pad-l" data-pad="l" title="左移 / left">◀</button>
+    <button class="pad-btn pad-c" id="padToggle" title="平移方向键 / pan pad">✥</button>
+    <button class="pad-btn pad-r" data-pad="r" title="右移 / right">▶</button>
+    <button class="pad-btn pad-d" data-pad="d" title="下移 / down">▼</button>
+  </div>
+
+  <div class="card" id="card">
+    <button class="x" id="close">×</button>
+    <span class="lit-tag" id="litTag"></span>
+    <div class="cardBody">
+      <span class="cat" id="cCat"></span>
+      <div id="cNames"></div>
+      <div class="meta" id="cMeta"></div>
+      <div class="origin" id="cOrigin"></div>
+      <p class="desc" id="cDesc"></p>
+      <div class="enBlock" id="cDescEn"></div>
+      <ul class="facts" id="cFacts"></ul>
+      <div class="fun"><b data-i18n="didyouknow">冷知识 · DID YOU KNOW</b><span id="cFun"></span><span class="en" id="cFunEn"></span></div>
+    </div>
+    <div class="row">
+      <button class="btn mint" id="light">✦ <span data-i18n="lightUp">点亮这颗星</span></button>
+      <button class="btn" id="next"><span data-i18n="next">下一颗</span> ▶</button>
+    </div>
+  </div>
+
+  <div class="tl" id="tl">
+    <div class="tl-head">
+      <div><h2 data-i18n="timelineTitle">人类探索<b>时间轴</b></h2><div class="sub" data-i18n="timelineSub">1957 → TODAY · SPACE EXPLORATION TIMELINE</div></div>
+      <button class="btn mint" id="tlBack">☉ <span data-i18n="backSun">返回太阳系</span></button>
+    </div>
+    <div class="tl-body" id="tlBody"></div>
+  </div>
+
+  <div class="sc" id="sc">
+    <div class="sc-head">
+      <div><h2>真实尺度 · <b>TRUE SCALE</b></h2><div class="sub">NASA / JPL / CelesTrak 权威数据 · 按真实距离与轨道参数排列 · 1 光日 ≈ 173 AU</div></div>
+      <button class="btn mint" id="scBack">☉ <span data-i18n="backSun">返回太阳系</span></button>
+    </div>
+    <div class="sc-body" id="scBody"></div>
+  </div>
+
+  <div class="veil" id="veil"><div class="guide">
+    <div class="big" id="gBig">🌌</div>
+    <h3 id="gTitle"></h3>
+    <p id="gText"></p>
+    <button class="btn mint" id="gBtn" style="height:44px;padding:0 26px;font-size:13.5px"></button>
+    <div class="dots" id="gDots"></div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+  <div class="confetti" id="confetti"></div>
+</div>
+
+<script>
+/*__DATA__*/
+/*__PROTECT__*/
+</script>
+</body>
+</html>

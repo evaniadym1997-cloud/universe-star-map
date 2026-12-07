@@ -1,0 +1,1427 @@
+[
+ {
+  "id": "mercury",
+  "n": "水星",
+  "en": "Mercury",
+  "cat": "planet",
+  "by": "水手10号 · 信使号",
+  "yr": "1974 / 2011",
+  "star": 0,
+  "d": "离太阳最近的行星，轨道公转一圈只要 88 天。几乎没有大气，白天 430°C、夜晚 -180°C。",
+  "f": [
+   "太阳系最小的行星，直径约 4,879 公里",
+   "表面布满撞击坑，看起来像月球",
+   "信使号是迄今唯一环绕它运行的探测器"
+  ],
+  "fun": "水星上的一个太阳日，等于 176 个地球日——比它的一年还长两倍。",
+  "country": "nature",
+  "year": 1974,
+  "dEn": "The planet closest to the Sun circles it in just 88 days. With almost no atmosphere, it swings from 430°C in daylight to -180°C at night.",
+  "fEn": [
+   "The smallest planet in the Solar System, about 4,879 km across",
+   "Its surface is densely cratered, much like the Moon",
+   "MESSENGER remains the only spacecraft ever to orbit it"
+  ],
+  "funEn": "A single solar day on Mercury lasts 176 Earth days — twice as long as its year."
+ },
+ {
+  "id": "venus",
+  "n": "金星",
+  "en": "Venus",
+  "cat": "planet",
+  "by": "金星号系列 · 麦哲伦号",
+  "yr": "1962 / 1990",
+  "star": 0,
+  "d": "地球的“姊妹星”，大小相近却因失控温室效应成为太阳系最热的行星，表面温度约 465°C。",
+  "f": [
+   "浓密硫酸云把热量牢牢锁住",
+   "气压是地球海平面的 92 倍",
+   "麦哲伦号用雷达绘制了它的全貌"
+  ],
+  "fun": "在金星上，太阳从西边升起——它的自转方向和地球相反。",
+  "country": "nature",
+  "year": 1962,
+  "dEn": "Earth's 'sister planet' is similar in size, yet a runaway greenhouse effect makes it the hottest world in the Solar System, around 465°C.",
+  "fEn": [
+   "Thick sulfuric-acid clouds trap heat in a tight blanket",
+   "Surface pressure is 92 times that of Earth at sea level",
+   "Magellan mapped its entire surface with radar"
+  ],
+  "funEn": "On Venus the Sun rises in the west — the planet spins in the opposite direction to Earth."
+ },
+ {
+  "id": "earth",
+  "n": "地球",
+  "en": "Earth",
+  "cat": "planet",
+  "by": "我们的家园",
+  "yr": "—",
+  "star": 1,
+  "d": "目前已知唯一孕育生命的行星。液态水、磁场与大气层共同守护着这颗蓝色星球。",
+  "f": [
+   "表面 71% 被液态水覆盖",
+   "磁场挡住了致命的太阳风",
+   "从太空看，它是唯一呈现蓝色的行星"
+  ],
+  "fun": "地球是太阳系中密度最大的行星——一块拳头大的地球物质比同体积的太阳还重。",
+  "country": "nature",
+  "year": 0,
+  "dEn": "The only world known to harbour life. Liquid water, a magnetic field and a protective atmosphere together guard this blue planet.",
+  "fEn": [
+   "About 71% of the surface is covered by liquid water",
+   "Its magnetic field deflects lethal solar wind",
+   "From space it is the only planet that looks blue"
+  ],
+  "funEn": "Earth is the densest planet in the Solar System — a fistful of Earth material outweighs the same volume of the Sun."
+ },
+ {
+  "id": "mars",
+  "n": "火星",
+  "en": "Mars",
+  "cat": "planet",
+  "by": "好奇号 · 毅力号 · 天问一号",
+  "yr": "2012 / 2021",
+  "star": 1,
+  "d": "红色的星球，因表面氧化铁尘埃得名。这里有太阳系最高的火山，也有古老河床留下的水痕。",
+  "f": [
+   "奥林帕斯山高约 22 公里，是珠峰的近 2.5 倍",
+   "一天 24 小时 37 分，和地球惊人相似",
+   "多国探测器正在寻找古代生命的证据"
+  ],
+  "fun": "火星的沙尘暴可以持续数月，2018 年一场全球沙暴直接终结了“机遇号”火星车。",
+  "country": "nature",
+  "year": 2012,
+  "dEn": "The red planet takes its colour from iron-oxide dust. It hosts the tallest volcano in the Solar System and ancient riverbeds that hint at water.",
+  "fEn": [
+   "Olympus Mons rises about 22 km, nearly 2.5 times Everest",
+   "A Martian day lasts 24 h 37 min, strikingly close to ours",
+   "Several probes are hunting for signs of ancient life"
+  ],
+  "funEn": "A Martian dust storm can last for months; a global one in 2018 ended the Opportunity rover's mission."
+ },
+ {
+  "id": "jupiter",
+  "n": "木星",
+  "en": "Jupiter",
+  "cat": "planet",
+  "by": "伽利略号 · 朱诺号",
+  "yr": "1995 / 2016",
+  "star": 1,
+  "d": "太阳系最大的行星，质量是其他所有行星总和的 2.5 倍。它是没有固体表面的气态巨行星。",
+  "f": [
+   "大红斑是持续了至少 350 年的巨型风暴",
+   "已知卫星超过 95 颗",
+   "伽利略在 1610 年发现它的四颗大卫星"
+  ],
+  "fun": "木星风暴的速度可达每小时 600 公里，比地球上最强的飓风还猛。",
+  "country": "nature",
+  "year": 1995,
+  "dEn": "The giant of the Solar System, with more mass than all other planets combined. It is a gas giant with no solid surface.",
+  "fEn": [
+   "The Great Red Spot is a storm raging for at least 350 years",
+   "It has more than 95 known moons",
+   "Galileo discovered its four largest moons in 1610"
+  ],
+  "funEn": "Jupiter's storm winds can reach 600 km/h — fiercer than the strongest hurricane on Earth."
+ },
+ {
+  "id": "saturn",
+  "n": "土星",
+  "en": "Saturn",
+  "cat": "planet",
+  "by": "卡西尼号",
+  "yr": "2004 / 2017",
+  "star": 1,
+  "d": "以壮丽光环闻名的气态巨行星。它的平均密度比水还小，是唯一“能浮在水上”的行星。",
+  "f": [
+   "光环主要由无数冰块和碎石组成",
+   "泰坦是它最大的卫星，有浓厚大气",
+   "卡西尼号环绕它飞行了 13 年"
+  ],
+  "fun": "如果有足够大的海洋，整颗土星可以像船一样浮起来。",
+  "country": "nature",
+  "year": 2004,
+  "dEn": "Famous for its magnificent rings, this gas giant is less dense than water — the only planet that could 'float'.",
+  "fEn": [
+   "The rings are countless pieces of ice and rock",
+   "Titan, its largest moon, has a thick atmosphere",
+   "Cassini orbited it for 13 years"
+  ],
+  "funEn": "With an ocean large enough, Saturn would float like a boat."
+ },
+ {
+  "id": "uranus",
+  "n": "天王星",
+  "en": "Uranus",
+  "cat": "planet",
+  "by": "旅行者 2 号",
+  "yr": "1986",
+  "star": 0,
+  "d": "一颗“躺着转”的冰巨星，自转轴倾斜约 98°，像滚球一样绕太阳前进。",
+  "f": [
+   "1781 年由威廉·赫歇尔发现",
+   "大气中的甲烷让它呈青蓝色",
+   "只有一个探测器造访过它"
+  ],
+  "fun": "天王星的极区会连续 42 年沐浴阳光，另一极则要经历 42 年漫长黑夜。",
+  "country": "nature",
+  "year": 1986,
+  "dEn": "An ice giant that rolls around the Sun on its side, its axis tilted about 98°.",
+  "fEn": [
+   "Discovered by William Herschel in 1781",
+   "Methane in its atmosphere gives it a cyan hue",
+   "Only one spacecraft has ever visited"
+  ],
+  "funEn": "Each pole of Uranus enjoys 42 years of continuous sunlight, then 42 years of darkness."
+ },
+ {
+  "id": "neptune",
+  "n": "海王星",
+  "en": "Neptune",
+  "cat": "planet",
+  "by": "旅行者 2 号",
+  "yr": "1989",
+  "star": 0,
+  "d": "最远的行星，深蓝色。这里刮着太阳系最猛的风，时速可超过 2,000 公里。",
+  "f": [
+   "距离太阳约 45 亿公里",
+   "先由数学计算预言，后被望远镜证实",
+   "旅行者 2 号是唯一近距离拜访它的探测器"
+  ],
+  "fun": "海王星是“算出来”的行星——科学家先算出了它的位置，望远镜才找到它。",
+  "country": "nature",
+  "year": 1989,
+  "dEn": "The farthest planet, deep blue, with the fiercest winds in the Solar System — over 2,000 km/h.",
+  "fEn": [
+   "About 4.5 billion km from the Sun",
+   "Predicted by mathematics before it was seen through a telescope",
+   "Voyager 2 is the only probe to have flown by"
+  ],
+  "funEn": "Neptune was 'calculated' into existence — astronomers worked out where it must be before anyone saw it."
+ },
+ {
+  "id": "pluto",
+  "n": "冥王星",
+  "en": "Pluto",
+  "cat": "planet",
+  "by": "新视野号",
+  "yr": "2015",
+  "star": 1,
+  "d": "曾经的第九大行星，如今是矮行星。心形的斯普特尼克冰原让它成为最浪漫的远方。",
+  "f": [
+   "绕太阳一圈要 248 年",
+   "2015 年新视野号飞掠，最近距离仅 12,500 公里",
+   "表面是氮冰与甲烷冰构成的平原"
+  ],
+  "fun": "冥王星自 1930 年被发现以来，还没有走完一圈自己的“年”。",
+  "country": "nature",
+  "year": 2015,
+  "dEn": "Once the ninth planet, now a dwarf planet. Its heart-shaped Sputnik Planitia makes it the most romantic destination in the far reaches.",
+  "fEn": [
+   "One orbit around the Sun takes 248 years",
+   "New Horizons flew past in 2015 at just 12,500 km",
+   "Its plains are made of nitrogen and methane ice"
+  ],
+  "funEn": "Pluto has not completed a single orbit since its discovery in 1930."
+ },
+ {
+  "id": "ceres",
+  "n": "谷神星",
+  "en": "Ceres",
+  "cat": "planet",
+  "by": "黎明号",
+  "yr": "2015",
+  "star": 0,
+  "d": "小行星带中最大的天体，也是一颗矮行星。黎明号在它的表面发现了盐类沉积物。",
+  "f": [
+   "直径约 940 公里，占小行星带总质量约三分之一",
+   "1801 年由皮亚齐发现",
+   "表面有神秘的明亮斑点和金字塔形山"
+  ],
+  "fun": "谷神星表面发现的盐类，暗示地下曾存在含盐的液态水。",
+  "country": "nature",
+  "year": 2015,
+  "dEn": "The largest object in the asteroid belt and a dwarf planet, where Dawn found deposits of salt.",
+  "fEn": [
+   "About 940 km across, holding roughly a third of the belt's mass",
+   "Discovered by Piazzi in 1801",
+   "Its surface has mysterious bright spots and a pyramid-shaped mountain"
+  ],
+  "funEn": "Salts found on Ceres hint that a briny liquid ocean once lay beneath the crust."
+ },
+ {
+  "id": "eris",
+  "n": "阋神星",
+  "en": "Eris",
+  "cat": "planet",
+  "by": "地基望远镜",
+  "yr": "2005",
+  "star": 0,
+  "d": "比冥王星还重的矮行星，它的发现直接引发了“行星到底是什么”的大讨论。",
+  "f": [
+   "质量约为冥王星的 1.27 倍",
+   "轨道高度倾斜且远离太阳",
+   "有一颗名为 Dysnomia 的小卫星"
+  ],
+  "fun": "正是阋神星的发现，促使天文学家在 2006 年重新定义了“行星”。",
+  "country": "nature",
+  "year": 2005,
+  "dEn": "A dwarf planet heavier than Pluto, whose discovery sparked the debate over what counts as a planet.",
+  "fEn": [
+   "About 1.27 times the mass of Pluto",
+   "A highly tilted, distant orbit",
+   "It has a small moon named Dysnomia"
+  ],
+  "funEn": "The discovery of Eris led astronomers to redefine 'planet' in 2006."
+ },
+ {
+  "id": "moon",
+  "n": "月球",
+  "en": "The Moon",
+  "cat": "moon",
+  "by": "阿波罗计划 · 嫦娥工程",
+  "yr": "1969 / 2020",
+  "star": 1,
+  "d": "地球唯一的天然卫星，也是人类真正踏足过的第一个地外天体。",
+  "f": [
+   "潮汐锁定，永远以同一面朝向地球",
+   "阿波罗 11 号 1969 年实现首次载人登月",
+   "嫦娥五号 2020 年带回 1,731 克月壤"
+  ],
+  "fun": "月球正以每年约 3.8 厘米的速度远离地球——它“逃离”得很慢，但从未停止。",
+  "country": "nature",
+  "year": 1969,
+  "dEn": "Earth's only natural satellite and the first alien world humans actually set foot on.",
+  "fEn": [
+   "Tidally locked — the same face always points at Earth",
+   "Apollo 11 landed the first humans in 1969",
+   "Chang'e-5 brought back 1,731 g of lunar soil in 2020"
+  ],
+  "funEn": "The Moon is drifting away from Earth at about 3.8 cm a year — slowly, but never stopping."
+ },
+ {
+  "id": "io",
+  "n": "木卫一",
+  "en": "Io",
+  "cat": "moon",
+  "by": "伽利略号 · 朱诺号",
+  "yr": "1610",
+  "star": 0,
+  "d": "太阳系火山活动最活跃的天体，表面有数百座活火山，喷出的硫磺让它五彩斑斓。",
+  "f": [
+   "已确认约 400 座活火山",
+   "火山喷发物能把卫星表面不断“翻新”",
+   "由伽利略在 1610 年发现"
+  ],
+  "fun": "木卫一 volcanism 释放的热量，主要来自木星引力反复“揉捏”它产生的潮汐热。",
+  "country": "nature",
+  "year": 0,
+  "dEn": "The most volcanically active body in the Solar System, with hundreds of eruptions painting its surface in sulphur colours.",
+  "fEn": [
+   "Roughly 400 active volcanoes confirmed",
+   "Eruptions constantly resurface the moon",
+   "Discovered by Galileo in 1610"
+  ],
+  "funEn": "Io's heat comes from tidal friction — Jupiter's gravity kneads it again and again."
+ },
+ {
+  "id": "europa",
+  "n": "木卫二",
+  "en": "Europa",
+  "cat": "moon",
+  "by": "伽利略号 · 欧罗巴快船",
+  "yr": "1610 / 2024",
+  "star": 1,
+  "d": "冰壳之下可能藏着一片全球性液态海洋，水量或是地球海洋的两倍——寻找地外生命的热门目标。",
+  "f": [
+   "表面是布满裂纹的水冰",
+   "磁场数据支持地下咸水海洋的存在",
+   "欧罗巴快船号正飞向它"
+  ],
+  "fun": "如果木卫二的海洋里存在生命，那它将是地球的“另一个海洋世界”。",
+  "country": "nature",
+  "year": 2024,
+  "dEn": "Beneath its icy shell may lie a global ocean holding twice the water of Earth's — a prime target in the search for extraterrestrial life.",
+  "fEn": [
+   "A surface cracked with water ice",
+   "Magnetic data support a salty ocean below",
+   "Europa Clipper is on its way"
+  ],
+  "funEn": "If life exists in Europa's ocean, it would be Earth's second ocean world."
+ },
+ {
+  "id": "ganymede",
+  "n": "木卫三",
+  "en": "Ganymede",
+  "cat": "moon",
+  "by": "伽利略号 · 朱诺号",
+  "yr": "1610",
+  "star": 0,
+  "d": "太阳系最大的卫星，直径比水星还大，是唯一拥有自身磁场的卫星。",
+  "f": [
+   "直径约 5,268 公里，比水星还大",
+   "有分层结构与自身磁场",
+   "表面有古老的沟槽与冰原"
+  ],
+  "fun": "如果木卫三单独绕太阳运行，它完全可以被当作一颗行星。",
+  "country": "nature",
+  "year": 0,
+  "dEn": "The largest moon in the Solar System — bigger than Mercury — and the only moon with its own magnetic field.",
+  "fEn": [
+   "About 5,268 km across, larger than Mercury",
+   "Has a layered interior and its own magnetosphere",
+   "Its surface bears ancient grooves and ice plains"
+  ],
+  "funEn": "If Ganymede orbited the Sun on its own, it would qualify as a planet."
+ },
+ {
+  "id": "titan",
+  "n": "土卫六",
+  "en": "Titan",
+  "cat": "moon",
+  "by": "惠更斯号 · 卡西尼号",
+  "yr": "2005",
+  "star": 1,
+  "d": "土星最大的卫星，拥有浓厚大气层和液态甲烷构成的湖泊与河流，是地球之外唯一有稳定液体的天体。",
+  "f": [
+   "大气主要是氮气，比地球还浓",
+   "惠更斯号 2005 年成功着陆",
+   "表面有甲烷雨、河道与湖海"
+  ],
+  "fun": "在土卫六上，你可以“下雨”“划船”——只不过船要浮在液态甲烷里。",
+  "country": "nature",
+  "year": 2005,
+  "dEn": "Saturn's largest moon has a thick atmosphere and lakes and rivers of liquid methane — the only place besides Earth with stable surface liquid.",
+  "fEn": [
+   "A nitrogen atmosphere denser than Earth's",
+   "Huygens landed successfully in 2005",
+   "Methane rain, channels, seas and lakes"
+  ],
+  "funEn": "On Titan you could go boating — if your boat floated in liquid methane."
+ },
+ {
+  "id": "enceladus",
+  "n": "土卫二",
+  "en": "Enceladus",
+  "cat": "moon",
+  "by": "卡西尼号",
+  "yr": "2005",
+  "star": 0,
+  "d": "一颗小小的冰卫星，南极却持续向太空喷射水汽冰粒，暴露出其地下的全球海洋。",
+  "f": [
+   "喷出的羽流被卡西尼号直接穿过取样",
+   "检测到有机分子与氢气",
+   "地下海洋可能具备宜居条件"
+  ],
+  "fun": "卡西尼号曾“飞过”土卫二的喷泉，直接尝到了另一颗星球的海洋。",
+  "country": "nature",
+  "year": 2005,
+  "dEn": "A small icy moon whose south pole sprays water vapour into space, revealing a global ocean below.",
+  "fEn": [
+   "Cassini flew straight through its plumes and sampled them",
+   "Organic molecules and hydrogen were detected",
+   "The subsurface ocean may be habitable"
+  ],
+  "funEn": "Cassini literally tasted another world's ocean as it flew through Enceladus's geysers."
+ },
+ {
+  "id": "phobos",
+  "n": "火卫一",
+  "en": "Phobos",
+  "cat": "moon",
+  "by": "火卫一号 · 天问一号",
+  "yr": "1988",
+  "star": 0,
+  "d": "火星较大的那颗卫星，形状像一块 potato。它正缓慢靠近火星，最终可能解体成环。",
+  "f": [
+   "每 7.6 小时绕火星一圈",
+   "正以每世纪约 1.8 米的速度靠近火星",
+   "表面有巨大的 Stickney 撞击坑"
+  ],
+  "fun": "数千万年后，火卫一可能被潮汐力撕碎，给火星戴上一道行星环。",
+  "country": "nature",
+  "year": 1988,
+  "dEn": "The larger of Mars's two moons, potato-shaped, spiralling inward and destined one day to break apart into a ring.",
+  "fEn": [
+   "Orbits Mars every 7.6 hours",
+   "Approaching Mars by about 1.8 m per century",
+   "Bears the huge Stickney crater"
+  ],
+  "funEn": "In tens of millions of years Phobos may be torn apart by tidal forces, giving Mars a ring."
+ },
+ {
+  "id": "sputnik",
+  "n": "斯普特尼克 1 号",
+  "en": "Sputnik 1",
+  "cat": "sat",
+  "by": "苏联",
+  "yr": "1957",
+  "star": 1,
+  "d": "人类第一颗人造地球卫星。它发出的“哔—哔—”信号，正式开启了太空时代。",
+  "f": [
+   "直径 58 厘米，重 83.6 公斤",
+   "每 96 分钟绕地球一圈",
+   "信号被全球业余无线电爱好者接收"
+  ],
+  "fun": "它升空仅 3 个月后就坠入大气层烧毁，却永远改变了人类历史。",
+  "country": "ru",
+  "year": 1957,
+  "dEn": "The first artificial satellite in history. Its beep-beep signal officially opened the Space Age.",
+  "fEn": [
+   "58 cm across and 83.6 kg",
+   "Circled Earth every 96 minutes",
+   "Heard by amateur radio operators worldwide"
+  ],
+  "funEn": "It burned up in the atmosphere only three months after launch, yet changed history forever."
+ },
+ {
+  "id": "dfh1",
+  "n": "东方红一号",
+  "en": "Dong Fang Hong 1",
+  "cat": "sat",
+  "by": "中国",
+  "yr": "1970",
+  "star": 1,
+  "d": "中国第一颗人造地球卫星，让中国成为世界上第五个独立发射卫星的国家。",
+  "f": [
+   "重 173 公斤，超过前四国首颗卫星总和",
+   "用《东方红》乐曲向太空广播",
+   "设计寿命 20 天，实际工作 28 天"
+  ],
+  "fun": "它的火箭外形被戏称为“大红枣”，如今仍在轨道上默默飞行。",
+  "country": "cn",
+  "year": 1970,
+  "dEn": "China's first artificial satellite, making China the fifth nation to launch one independently.",
+  "fEn": [
+   "Weighed 173 kg — more than the first satellites of the other four nations combined",
+   "Broadcast the tune 'The East Is Red'",
+   "Designed for 20 days, it worked for 28"
+  ],
+  "funEn": "Its rocket was nicknamed the 'big red date'; the satellite is still up there, quietly orbiting."
+ },
+ {
+  "id": "beidou",
+  "n": "北斗导航系统",
+  "en": "BeiDou",
+  "cat": "sat",
+  "by": "中国",
+  "yr": "2020",
+  "star": 1,
+  "d": "中国自主研发的全球卫星导航系统，与 GPS、伽利略、格洛纳斯并称四大全球导航系统。",
+  "f": [
+   "由 55 颗卫星组成",
+   "2020 年完成全球组网",
+   "提供定位、导航与授时服务"
+  ],
+  "fun": "北斗独有的短报文功能，可以像“太空短信”一样在没有信号的地方收发消息。",
+  "country": "cn",
+  "year": 2020,
+  "dEn": "China's home-grown global navigation system, one of the four great constellations alongside GPS, Galileo and GLONASS.",
+  "fEn": [
+   "A network of 55 satellites",
+   "Global networking completed in 2020",
+   "Provides positioning, navigation and timing"
+  ],
+  "funEn": "BeiDou's unique short-message service works like a text from space where no signal reaches."
+ },
+ {
+  "id": "gps",
+  "n": "GPS 导航星座",
+  "en": "GPS",
+  "cat": "sat",
+  "by": "美国",
+  "yr": "1978",
+  "star": 0,
+  "d": "全球第一个实用的卫星导航系统，如今深嵌在每个人的日常出行里。",
+  "f": [
+   "至少 24 颗卫星在中圆轨道运行",
+   "民用定位精度可达数米",
+   "最初为军事用途而建"
+  ],
+  "fun": "没有 GPS 卫星上精确到纳秒的原子钟，你的手机导航会每天“跑偏”十公里。",
+  "country": "us",
+  "year": 1978,
+  "dEn": "The first practical satellite navigation system, now woven into everyday travel for billions.",
+  "fEn": [
+   "At least 24 satellites in medium Earth orbit",
+   "Metre-level accuracy for civilian users",
+   "Originally built for military purposes"
+  ],
+  "funEn": "Without the nanosecond-precise atomic clocks aboard GPS, your phone's map would drift ten kilometres a day."
+ },
+ {
+  "id": "galileo",
+  "n": "伽利略导航系统",
+  "en": "Galileo",
+  "cat": "sat",
+  "by": "欧盟",
+  "yr": "2016",
+  "star": 0,
+  "d": "欧盟主导的全球卫星导航系统，主打高精度与完全民用控制。",
+  "f": [
+   "由 30 颗卫星组成",
+   "定位精度可达米级甚至亚米级",
+   "服务覆盖全球"
+  ],
+  "fun": "伽利略系统与美国的 GPS 互不隶属——欧洲人不想在导航上“受制于人”。",
+  "country": "eu",
+  "year": 2016,
+  "dEn": "The European Union's global navigation system, designed for high precision and full civilian control.",
+  "fEn": [
+   "A constellation of 30 satellites",
+   "Accuracy from metres down to sub-metres",
+   "Global coverage"
+  ],
+  "funEn": "Galileo is independent of American GPS — Europe did not want to rely on anyone else for navigation."
+ },
+ {
+  "id": "glonass",
+  "n": "格洛纳斯",
+  "en": "GLONASS",
+  "cat": "sat",
+  "by": "俄罗斯",
+  "yr": "1982",
+  "star": 0,
+  "d": "俄罗斯的全球卫星导航系统，在高纬度地区表现尤为出色。",
+  "f": [
+   "由 24 颗卫星组成",
+   "与 GPS 联用可提高定位速度",
+   "经历低谷后完成全面恢复"
+  ],
+  "fun": "在高纬度地区，GLONASS 比 GPS 更“听得清”，因为它的卫星轨道倾角更大。",
+  "country": "ru",
+  "year": 1982,
+  "dEn": "Russia's global navigation system, especially reliable at high latitudes.",
+  "fEn": [
+   "A 24-satellite constellation",
+   "Works with GPS for faster fixes",
+   "Fully restored after a difficult period"
+  ],
+  "funEn": "At high latitudes GLONASS is easier to 'hear' than GPS, thanks to its steeper orbital inclination."
+ },
+ {
+  "id": "fengyun",
+  "n": "风云四号",
+  "en": "Fengyun-4",
+  "cat": "sat",
+  "by": "中国",
+  "yr": "2016",
+  "star": 0,
+  "d": "中国第二代静止气象卫星，时刻盯着地球的云图与闪电。",
+  "f": [
+   "静止在赤道上空约 36,000 公里",
+   "搭载先进的成像仪与闪电成像仪",
+   "可每分钟生成一张云图"
+  ],
+  "fun": "你手机里常见的“地球直播”云图，很多就来自风云系列卫星。",
+  "country": "cn",
+  "year": 2016,
+  "dEn": "China's second-generation geostationary weather satellite, watching cloud maps and lightning around the clock.",
+  "fEn": [
+   "Parked about 36,000 km above the equator",
+   "Carries advanced imagers and a lightning mapper",
+   "Produces a full cloud image every minute"
+  ],
+  "funEn": "Many of the live Earth cloud maps on your phone come from the Fengyun series."
+ },
+ {
+  "id": "starlink",
+  "n": "星链星座",
+  "en": "Starlink",
+  "cat": "sat",
+  "by": "SpaceX",
+  "yr": "2019",
+  "star": 0,
+  "d": "迄今规模最大的卫星互联网星座，目标是让全球每个角落都能上网。",
+  "f": [
+   "已发射数千颗卫星",
+   "运行在约 550 公里的低轨道",
+   "为偏远地区提供宽带服务"
+  ],
+  "fun": "星链的卫星多到会“排队”飞过夜空，看起来像一串移动的光点。",
+  "country": "us",
+  "year": 2019,
+  "dEn": "The largest satellite internet constellation ever built, aiming to bring broadband to every corner of the globe.",
+  "fEn": [
+   "Thousands of satellites launched",
+   "Orbits at roughly 550 km",
+   "Serves remote and underserved regions"
+  ],
+  "funEn": "So many Starlink satellites fly overhead that they look like a moving string of lights."
+ },
+ {
+  "id": "salyut1",
+  "n": "礼炮 1 号",
+  "en": "Salyut 1",
+  "cat": "station",
+  "by": "苏联",
+  "yr": "1971",
+  "star": 0,
+  "d": "世界第一个空间站，人类第一次在轨长期居住的尝试。",
+  "f": [
+   "长约 15.8 米，重约 18.5 吨",
+   "在轨运行 175 天",
+   "联盟 11 号三名航天员驻留 23 天"
+  ],
+  "fun": "三名航天员在返回时因舱内失压不幸遇难，这是太空探索沉重的教训。",
+  "country": "ru",
+  "year": 1971,
+  "dEn": "The world's first space station — humanity's first attempt at living in orbit for an extended stay.",
+  "fEn": [
+   "About 15.8 m long and 18.5 tonnes",
+   "Operated in orbit for 175 days",
+   "Three cosmonauts stayed 23 days"
+  ],
+  "funEn": "The crew died during re-entry when their capsule lost pressure — a sombre lesson in space exploration."
+ },
+ {
+  "id": "skylab",
+  "n": "天空实验室",
+  "en": "Skylab",
+  "cat": "station",
+  "by": "美国",
+  "yr": "1973",
+  "star": 0,
+  "d": "美国第一个空间站，由土星五号火箭的第三级改装而成。",
+  "f": [
+   "三批航天员共驻留 171 天",
+   "开展了大量太阳与地球观测",
+   "1979 年再入大气层"
+  ],
+  "fun": "天空实验室里甚至有淋浴和冰箱——太空生活也可以很“家用”。",
+  "country": "us",
+  "year": 1973,
+  "dEn": "America's first space station, converted from the third stage of a Saturn V rocket.",
+  "fEn": [
+   "Three crews stayed a total of 171 days",
+   "Conducted extensive solar and Earth observation",
+   "Re-entered the atmosphere in 1979"
+  ],
+  "funEn": "Skylab even had a shower and a refrigerator — life in space could feel surprisingly domestic."
+ },
+ {
+  "id": "mir",
+  "n": "和平号",
+  "en": "Mir",
+  "cat": "station",
+  "by": "苏联 / 俄罗斯",
+  "yr": "1986",
+  "star": 1,
+  "d": "人类第一个模块化空间站，在轨 15 年，是冷战后国际航天合作的象征。",
+  "f": [
+   "由多个舱段逐步组装而成",
+   "接待过 12 个国家的航天员",
+   "设计寿命 5 年，实际运行 15 年"
+  ],
+  "fun": "和平号经历过火灾和撞击，却一次次被修复——它像一座打不垮的太空老城。",
+  "country": "ru",
+  "year": 1986,
+  "dEn": "The first modular space station, in orbit for 15 years and a symbol of post-Cold War cooperation.",
+  "fEn": [
+   "Assembled from modules added over time",
+   "Hosted cosmonauts from 12 countries",
+   "Designed for 5 years, it ran for 15"
+  ],
+  "funEn": "Mir survived fires and collisions again and again — an indestructible old town in orbit."
+ },
+ {
+  "id": "iss",
+  "n": "国际空间站",
+  "en": "ISS",
+  "cat": "station",
+  "by": "15 国合作",
+  "yr": "1998",
+  "star": 1,
+  "d": "人类在轨最大的建筑，也是持续有人驻留时间最长的空间站，昼夜不停地绕地球飞行。",
+  "f": [
+   "约 420 吨，大小接近一个足球场",
+   "在约 400 公里高度，90 分钟绕地一圈",
+   "25 年来始终有人驻留"
+  ],
+  "fun": "航天员在 ISS 上每天能看到 16 次日出——一天过 16 个“白天”。",
+  "country": "intl",
+  "year": 1998,
+  "dEn": "The largest human-made structure in orbit and the longest continuously inhabited space station.",
+  "fEn": [
+   "About 420 tonnes, roughly the size of a football field",
+   "Circles Earth every 90 minutes at ~400 km",
+   "Continuously crewed for over 25 years"
+  ],
+  "funEn": "Astronauts aboard the ISS see 16 sunrises every day — sixteen days in one."
+ },
+ {
+  "id": "tiangong1",
+  "n": "天宫一号",
+  "en": "Tiangong-1",
+  "cat": "station",
+  "by": "中国",
+  "yr": "2011",
+  "star": 0,
+  "d": "中国第一个目标飞行器，用来验证交会对接等关键技术。",
+  "f": [
+   "2011 年发射",
+   "与神舟飞船完成多次交会对接",
+   "2018 年再入大气层"
+  ],
+  "fun": "交会对接就像“在太空中穿针引线”——两个航天器要在高速中精准“握手”。",
+  "country": "cn",
+  "year": 2011,
+  "dEn": "China's first target vehicle, built to test rendezvous and docking — the key skills for a space station.",
+  "fEn": [
+   "Launched in 2011",
+   "Docked repeatedly with Shenzhou spacecraft",
+   "Re-entered the atmosphere in 2018"
+  ],
+  "funEn": "Rendezvous and docking is like threading a needle in space — two craft shaking hands at high speed."
+ },
+ {
+  "id": "css",
+  "n": "中国空间站",
+  "en": "Tiangong (CSS)",
+  "cat": "station",
+  "by": "中国",
+  "yr": "2022",
+  "star": 1,
+  "d": "中国自主建造的空间站，由天和、问天、梦天三舱组成，T 字构型，长期有人驻留。",
+  "f": [
+   "总重约 90 吨，设计寿命 10 年以上",
+   "三个舱段呈 T 字形组合",
+   "已满额部署，开展大量科学实验"
+  ],
+  "fun": "中国空间站向多国开放合作实验——它是太空里一座真正的“国际实验室”。",
+  "country": "cn",
+  "year": 2022,
+  "dEn": "China's own space station: Tianhe, Wentian and Mengtian modules in a T-shape, permanently crewed.",
+  "fEn": [
+   "About 90 tonnes, designed for over 10 years",
+   "Three modules in a T configuration",
+   "Fully deployed and running many experiments"
+  ],
+  "funEn": "The Chinese space station opens its experiments to partners — a true international laboratory in orbit."
+ },
+ {
+  "id": "voyager1",
+  "n": "旅行者 1 号",
+  "en": "Voyager 1",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "1977",
+  "star": 1,
+  "d": "飞得最远的人造物体，已穿过日球层进入星际空间，带着一张记录地球声音的金唱片。",
+  "f": [
+   "2012 年进入星际空间",
+   "携带金唱片，记录 55 种语言的问候",
+   "信号单程需 20 多小时才能到达地球"
+  ],
+  "fun": "旅行者 1 号上那张金唱片，将在宇宙中漂流数十亿年——它是地球写给星空的信。",
+  "country": "us",
+  "year": 1977,
+  "dEn": "The farthest human-made object, now in interstellar space, carrying a golden record of Earth's sounds.",
+  "fEn": [
+   "Entered interstellar space in 2012",
+   "Golden record greets listeners in 55 languages",
+   "Its signal takes over 20 hours to reach Earth"
+  ],
+  "funEn": "The golden record will drift through the cosmos for billions of years — a letter from Earth to the stars."
+ },
+ {
+  "id": "voyager2",
+  "n": "旅行者 2 号",
+  "en": "Voyager 2",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "1977",
+  "star": 0,
+  "d": "唯一近距离造访过天王星和海王星的探测器，完成了行星“大巡游”。",
+  "f": [
+   "造访木星、土星、天王星、海王星",
+   "1977 年比旅行者 1 号早发射",
+   "至今仍与地球保持联系"
+  ],
+  "fun": "因为借力飞行路线更长，旅行者 2 号比“1 号”早发射，却至今仍慢一步。",
+  "country": "us",
+  "year": 1977,
+  "dEn": "The only probe to visit Uranus and Neptune up close, completing the grand tour of the outer planets.",
+  "fEn": [
+   "Visited Jupiter, Saturn, Uranus and Neptune",
+   "Launched in 1977, before Voyager 1",
+   "Still in contact with Earth today"
+  ],
+  "funEn": "Launched first but travelling a longer gravity-assist path, Voyager 2 still trails its twin."
+ },
+ {
+  "id": "pioneer10",
+  "n": "先驱者 10 号",
+  "en": "Pioneer 10",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "1972",
+  "star": 0,
+  "d": "第一个穿越小行星带、第一个近距离飞掠木星的探测器，为后来的外行星探测铺路。",
+  "f": [
+   "1973 年飞掠木星",
+   "携带描绘人类形象的镀金板",
+   "2003 年与地球失去联系"
+  ],
+  "fun": "先驱者 10 号携带的镀金板上画着男女形象和地球位置——一封给外星人的“名片”。",
+  "country": "us",
+  "year": 1972,
+  "dEn": "The first probe to cross the asteroid belt and fly past Jupiter, paving the way for outer-planet exploration.",
+  "fEn": [
+   "Flew past Jupiter in 1973",
+   "Carried a plaque depicting humans",
+   "Lost contact with Earth in 2003"
+  ],
+  "funEn": "Its gold plaque showed a man, a woman and Earth's location — a business card for aliens."
+ },
+ {
+  "id": "curiosity",
+  "n": "好奇号",
+  "en": "Curiosity",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "2012",
+  "star": 1,
+  "d": "一辆汽车大小的核动力火星车，2012 年用“天空起重机”精准降落盖尔陨石坑。",
+  "f": [
+   "发现古代湖泊与有机物证据",
+   "设计寿命 687 天，至今仍在工作",
+   "用激光远距离分析岩石成分"
+  ],
+  "fun": "它的着陆过程被工程师称为“恐怖七分钟”——从进入大气到落地只有七分钟。",
+  "country": "us",
+  "year": 2012,
+  "dEn": "A car-sized nuclear-powered rover that landed in Gale Crater in 2012 using a sky crane.",
+  "fEn": [
+   "Found evidence of ancient lakes and organic molecules",
+   "Designed for 687 days, still working",
+   "Analyses rock from a distance with a laser"
+  ],
+  "funEn": "Engineers called its landing the 'seven minutes of terror' — from entry to touchdown."
+ },
+ {
+  "id": "perseverance",
+  "n": "毅力号",
+  "en": "Perseverance",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "2021",
+  "star": 1,
+  "d": "在耶泽罗陨石坑寻找古代生命痕迹，并把岩芯样本封存起来，等待未来取回地球。",
+  "f": [
+   "2021 年着陆火星",
+   "携带机智号无人直升机",
+   "已封存多份岩石样本"
+  ],
+  "fun": "机智号在火星稀薄大气中完成了人类首次地外动力飞行——飞了 39 秒。",
+  "country": "us",
+  "year": 2021,
+  "dEn": "Seeking ancient life in Jezero Crater, it seals rock cores for a future return to Earth.",
+  "fEn": [
+   "Landed on Mars in 2021",
+   "Carried the Ingenuity helicopter",
+   "Has sealed multiple rock samples"
+  ],
+  "funEn": "Ingenuity made the first powered flight on another planet — a 39-second hop in thin Martian air."
+ },
+ {
+  "id": "cassini",
+  "n": "卡西尼号",
+  "en": "Cassini",
+  "cat": "probe",
+  "by": "NASA / ESA / ASI",
+  "yr": "1997",
+  "star": 1,
+  "d": "环绕土星飞行 13 年，发现六颗新卫星，并让惠更斯号成功降落在泰坦上。",
+  "f": [
+   "2004 年进入土星轨道",
+   "发现土卫二喷出地下海洋的水汽",
+   "2017 年主动坠入土星大气"
+  ],
+  "fun": "卡西尼在生命最后一刻仍传回数据——“终章”是一次主动的壮烈谢幕。",
+  "country": "intl",
+  "year": 1997,
+  "dEn": "Orbited Saturn for 13 years, discovered six new moons and delivered Huygens to Titan.",
+  "fEn": [
+   "Entered Saturn orbit in 2004",
+   "Found water vapour from Enceladus's ocean",
+   "Deliberately plunged into Saturn in 2017"
+  ],
+  "funEn": "In its final moments Cassini kept sending data — a deliberate, dramatic curtain call."
+ },
+ {
+  "id": "newhorizons",
+  "n": "新视野号",
+  "en": "New Horizons",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "2006",
+  "star": 0,
+  "d": "以超过 16 公里/秒的速度飞向太阳系边缘，2015 年完成对冥王星的首次近距离探测。",
+  "f": [
+   "2015 年飞掠冥王星",
+   "2019 年造访柯伊伯带天体 Arrokoth",
+   "飞掠时距地球约 50 亿公里"
+  ],
+  "fun": "它传回的冥王星心形冰原照片，让这颗遥远矮行星瞬间成为“网红”。",
+  "country": "us",
+  "year": 2006,
+  "dEn": "Racing towards the edge of the Solar System at over 16 km/s, it made the first close study of Pluto in 2015.",
+  "fEn": [
+   "Flew past Pluto in 2015",
+   "Visited Kuiper Belt object Arrokoth in 2019",
+   "Was about 5 billion km from Earth at flyby"
+  ],
+  "funEn": "Its heart-shaped image of Pluto turned the distant dwarf planet into an instant favourite."
+ },
+ {
+  "id": "change5",
+  "n": "嫦娥五号",
+  "en": "Chang'e-5",
+  "cat": "probe",
+  "by": "中国",
+  "yr": "2020",
+  "star": 1,
+  "d": "中国首次月球采样返回任务，把 1,731 克月壤安全带回地球。",
+  "f": [
+   "实现“绕、落、回”三步走",
+   "月壤中发现新的月球矿物",
+   "返回器以“打水漂”方式再入大气"
+  ],
+  "fun": "嫦娥五号带回的月壤，帮助科学家发现月球比想象中更“年轻”。",
+  "country": "cn",
+  "year": 2020,
+  "dEn": "China's first lunar sample-return mission, bringing 1,731 g of lunar soil safely home.",
+  "fEn": [
+   "Completed 'orbit, land and return'",
+   "Found a new lunar mineral in the soil",
+   "Its return capsule skipped through the atmosphere"
+  ],
+  "funEn": "Chang'e-5's soil revealed the Moon is younger than scientists had imagined."
+ },
+ {
+  "id": "tianwen1",
+  "n": "天问一号",
+  "en": "Tianwen-1",
+  "cat": "probe",
+  "by": "中国",
+  "yr": "2020",
+  "star": 1,
+  "d": "中国首次火星探测任务，一次任务就实现“绕、着、巡”，祝融号火星车成功巡视。",
+  "f": [
+   "2021 年着陆乌托邦平原",
+   "一次任务完成环绕、着陆、巡视",
+   "祝融号行驶超过 1,900 米"
+  ],
+  "fun": "天问一号从发射到着陆只用 202 天——一次任务干完了别国分几步做的事。",
+  "country": "cn",
+  "year": 2020,
+  "dEn": "China's first Mars mission achieved orbit, landing and roving in a single flight, with Zhurong exploring the surface.",
+  "fEn": [
+   "Landed in Utopia Planitia in 2021",
+   "Orbit, landing and roving in one mission",
+   "Zhurong drove over 1,900 metres"
+  ],
+  "funEn": "From launch to landing took just 202 days — one mission did what others split into several."
+ },
+ {
+  "id": "juno",
+  "n": "朱诺号",
+  "en": "Juno",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "2011",
+  "star": 0,
+  "d": "沿极轨环绕木星，穿过强烈辐射带，探测木星的内部结构与磁场。",
+  "f": [
+   "2016 年进入木星轨道",
+   "发现木星两极有巨大的气旋群",
+   "测量到木星核心可能“模糊不清”"
+  ],
+  "fun": "朱诺要穿过木星致命的辐射带——它的电子设备被特意装在厚重的钛装甲里。",
+  "country": "us",
+  "year": 2011,
+  "dEn": "Orbiting Jupiter's poles, it crossed intense radiation belts to probe the planet's interior and magnetic field.",
+  "fEn": [
+   "Entered Jovian orbit in 2016",
+   "Found giant cyclones at both poles",
+   "Suggested Jupiter's core may be 'fuzzy'"
+  ],
+  "funEn": "Juno's electronics sit inside a thick titanium vault to survive Jupiter's lethal radiation."
+ },
+ {
+  "id": "parker",
+  "n": "帕克太阳探测器",
+  "en": "Parker Solar Probe",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "2018",
+  "star": 0,
+  "d": "第一个以“触摸太阳”为目标的探测器，飞入日冕层，直面 1,400°C 的高温。",
+  "f": [
+   "2018 年发射，多次飞掠太阳",
+   "靠碳复合隔热罩保护仪器",
+   "首次飞入太阳的日冕层"
+  ],
+  "fun": "它是史上最快的人造物体——最高时速接近 70 万公里。",
+  "country": "us",
+  "year": 2018,
+  "dEn": "The first spacecraft designed to 'touch the Sun', flying into the corona and facing 1,400°C heat.",
+  "fEn": [
+   "Launched in 2018 with repeated solar flybys",
+   "A carbon-composite shield protects the instruments",
+   "First spacecraft to fly through the corona"
+  ],
+  "funEn": "It is the fastest human-made object ever — close to 700,000 km/h."
+ },
+ {
+  "id": "apollo11",
+  "n": "阿波罗 11 号",
+  "en": "Apollo 11",
+  "cat": "probe",
+  "by": "NASA",
+  "yr": "1969",
+  "star": 1,
+  "d": "人类第一次载人登月。阿姆斯特朗在月球上留下了“个人的一小步，人类的一大步”。",
+  "f": [
+   "1969 年 7 月 20 日登月",
+   "带回 21.5 公斤月球样品",
+   "全球约 6 亿人观看了直播"
+  ],
+  "fun": "登月舱的计算机内存还不如今天的一张照片——但计算能力足够把人送上月球。",
+  "country": "us",
+  "year": 1969,
+  "dEn": "The first crewed Moon landing. Armstrong left 'one small step for man, one giant leap for mankind'.",
+  "fEn": [
+   "Landed on 20 July 1969",
+   "Brought back 21.5 kg of lunar samples",
+   "Watched by roughly 600 million people"
+  ],
+  "funEn": "Its onboard computer had less memory than a single photo today — yet it took humans to the Moon."
+ },
+ {
+  "id": "hubble",
+  "n": "哈勃空间望远镜",
+  "en": "Hubble",
+  "cat": "scope",
+  "by": "NASA / ESA",
+  "yr": "1990",
+  "star": 1,
+  "d": "在大气层外观测宇宙三十余年，用清晰视野改写了我们对宇宙年龄与膨胀的认知。",
+  "f": [
+   "主镜直径 2.4 米",
+   "哈勃深空场揭示数千个遥远星系",
+   "航天飞机多次维修让它“延寿”"
+  ],
+  "fun": "哈勃拍摄的“创生之柱”，成为史上最著名的天文照片之一。",
+  "country": "intl",
+  "year": 1990,
+  "dEn": "Observing the cosmos from above the atmosphere for over 30 years, it rewrote our understanding of the age and expansion of the universe.",
+  "fEn": [
+   "A 2.4-metre primary mirror",
+   "The Hubble Deep Field revealed thousands of galaxies",
+   "Shuttle missions repeatedly extended its life"
+  ],
+  "funEn": "Hubble's Pillars of Creation became one of the most famous astronomical images ever made."
+ },
+ {
+  "id": "jwst",
+  "n": "詹姆斯·韦布望远镜",
+  "en": "JWST",
+  "cat": "scope",
+  "by": "NASA / ESA / CSA",
+  "yr": "2021",
+  "star": 1,
+  "d": "史上最强大的空间望远镜，用红外之眼回望宇宙诞生初期，看见最古老的星系。",
+  "f": [
+   "主镜 6.5 米，由 18 块镜片拼成",
+   "位于距地球 150 万公里的 L2 点",
+   "已发现宇宙早期的明亮星系"
+  ],
+  "fun": "韦布的遮阳板有网球场那么大，让镜面保持在 -230°C 的极寒中。",
+  "country": "intl",
+  "year": 2021,
+  "dEn": "The most powerful space telescope ever built, using infrared eyes to look back at the birth of the universe.",
+  "fEn": [
+   "A 6.5-metre mirror in 18 segments",
+   "Sits at L2, 1.5 million km from Earth",
+   "Has already found bright galaxies from the early universe"
+  ],
+  "funEn": "Its sunshield is the size of a tennis court, keeping the mirror at -230°C."
+ },
+ {
+  "id": "kepler",
+  "n": "开普勒望远镜",
+  "en": "Kepler",
+  "cat": "scope",
+  "by": "NASA",
+  "yr": "2009",
+  "star": 0,
+  "d": "专门寻找太阳系外行星，用“凌星法”数出银河系里数以千计的新世界。",
+  "f": [
+   "确认了 2,600 多颗系外行星",
+   "证明行星在银河系中普遍存在",
+   "2018 年燃料耗尽后退役"
+  ],
+  "fun": "开普勒主要靠盯着恒星亮度“微微一暗”——那是行星从面前经过的痕迹。",
+  "country": "us",
+  "year": 2009,
+  "dEn": "Built to hunt exoplanets, it counted thousands of new worlds in the Milky Way using the transit method.",
+  "fEn": [
+   "Confirmed over 2,600 exoplanets",
+   "Showed that planets are common in the galaxy",
+   "Retired in 2018 when fuel ran out"
+  ],
+  "funEn": "Kepler watched for a tiny dip in a star's brightness — the shadow of a planet passing by."
+ },
+ {
+  "id": "fast",
+  "n": "中国天眼 FAST",
+  "en": "FAST",
+  "cat": "scope",
+  "by": "中国",
+  "yr": "2016",
+  "star": 1,
+  "d": "世界最大单口径射电望远镜，坐落在贵州的喀斯特洼地中，聆听宇宙深处的无线电波。",
+  "f": [
+   "口径 500 米，反射面 30 个足球场大",
+   "已发现数百颗新脉冲星",
+   "可探测极微弱的宇宙信号"
+  ],
+  "fun": "FAST 的反射面由 4,450 块面板组成，能实时变形，像一只“会眨眼的眼睛”。",
+  "country": "cn",
+  "year": 2016,
+  "dEn": "The world's largest single-dish radio telescope, nestled in a karst depression in Guizhou, listening to faint cosmic signals.",
+  "fEn": [
+   "A 500-metre dish, the area of 30 football fields",
+   "Has found hundreds of new pulsars",
+   "Detects extremely weak radio waves"
+  ],
+  "funEn": "FAST's dish is made of 4,450 panels that deform in real time — an eye that can blink."
+ },
+ {
+  "id": "alma",
+  "n": "阿塔卡马大型毫米波阵",
+  "en": "ALMA",
+  "cat": "scope",
+  "by": "多国合作",
+  "yr": "2012",
+  "star": 0,
+  "d": "位于智利阿塔卡马沙漠的高原射电望远镜阵列，擅长观测恒星诞生与行星形成。",
+  "f": [
+   "由 66 面天线组成",
+   "位于海拔 5,000 米的高原",
+   "拍下过行星盘与恒星 Nursery 的细节"
+  ],
+  "fun": "ALMA 所在地区是世界上最干燥的地方之一——干燥的空气才能让毫米波看得更清。",
+  "country": "intl",
+  "year": 2012,
+  "dEn": "A radio telescope array on the high Atacama Plateau in Chile, tuned to the birth of stars and planets.",
+  "fEn": [
+   "66 antennas working as one",
+   "Sited at about 5,000 m altitude",
+   "Imaged planet-forming discs and stellar nurseries"
+  ],
+  "funEn": "ALMA sits in one of the driest places on Earth — dry air lets millimetre waves through clearly."
+ },
+ {
+  "id": "eht",
+  "n": "事件视界望远镜",
+  "en": "EHT",
+  "cat": "scope",
+  "by": "全球合作",
+  "yr": "2019",
+  "star": 1,
+  "d": "由全球射电望远镜联合组成的“地球大小”的虚拟望远镜，拍下了人类第一张黑洞照片。",
+  "f": [
+   "2019 年发布首张黑洞图像 M87*",
+   "2022 年发布银河系中心黑洞 Sgr A*",
+   "数据量以 PB 计，用硬盘飞机运送"
+  ],
+  "fun": "EHT 并不是一台望远镜——它是全球多台望远镜“拼”出来的一个地球级观测网。",
+  "country": "intl",
+  "year": 2019,
+  "dEn": "A virtual Earth-sized telescope linking radio observatories worldwide, which captured the first image of a black hole.",
+  "fEn": [
+   "Released the first black-hole image, M87*, in 2019",
+   "Released Sgr A*, the Milky Way's centre, in 2022",
+   "Petabytes of data were shipped on hard drives"
+  ],
+  "funEn": "The EHT is not one telescope — it is a planet-sized network stitched together."
+ },
+ {
+  "id": "lamost",
+  "n": "郭守敬望远镜",
+  "en": "LAMOST",
+  "cat": "scope",
+  "by": "中国",
+  "yr": "2012",
+  "star": 0,
+  "d": "大天区面积多目标光纤光谱望远镜，一次可同时观测数千个天体，刷新光谱巡天效率。",
+  "f": [
+   "一次可观测 4,000 个天体",
+   "已发布超过千万条光谱",
+   "位于河北兴隆观测站"
+  ],
+  "fun": "LAMOST 一台望远镜，干出了别国一批望远镜才能完成的光谱巡天工作量。",
+  "country": "cn",
+  "year": 2012,
+  "dEn": "A wide-field multi-object spectroscopic telescope that observes thousands of celestial targets at once.",
+  "fEn": [
+   "Observes up to 4,000 objects simultaneously",
+   "Has released over ten million spectra",
+   "Located at Xinglong, Hebei"
+  ],
+  "funEn": "One LAMOST does the spectral survey work that would take a whole fleet of telescopes."
+ },
+ {
+  "id": "rosetta",
+  "n": "罗塞塔号",
+  "en": "Rosetta",
+  "cat": "probe",
+  "by": "欧洲空间局 ESA",
+  "yr": "2004",
+  "star": 1,
+  "d": "欧洲空间局的彗星探测任务，追逐一颗彗星十年，并把人类首个着陆器送上彗核。",
+  "f": [
+   "2004 年发射，2014 年抵达 67P 彗星",
+   "菲莱成为首个登陆彗星的着陆器",
+   "发现彗星上的水与有机分子"
+  ],
+  "fun": "罗塞塔花了十年追赶一颗同样在高速绕太阳飞行的彗星。",
+  "country": "eu",
+  "year": 2004,
+  "dEn": "ESA's comet mission that chased a comet for a decade and deployed the first lander onto its nucleus.",
+  "fEn": [
+   "Launched in 2004 and reached comet 67P in 2014",
+   "Philae became the first lander on a comet",
+   "Revealed water and organic molecules on the comet"
+  ],
+  "funEn": "Rosetta spent ten years catching a comet that was itself racing around the Sun."
+ },
+ {
+  "id": "gaia",
+  "n": "盖亚望远镜",
+  "en": "Gaia",
+  "cat": "scope",
+  "by": "欧洲空间局 ESA",
+  "yr": "2013",
+  "star": 1,
+  "d": "欧洲空间局的天体测量卫星，测定十亿多颗恒星的位置与运动，绘制银河系地图。",
+  "f": [
+   "2013 年发射，在 L2 点工作",
+   "以微角秒精度测量恒星",
+   "已发布迄今最精细的银河系地图"
+  ],
+  "fun": "盖亚正在为十亿颗恒星建立三维地图——给银河系做一次人口普查。",
+  "country": "eu",
+  "year": 2013,
+  "dEn": "ESA's astrometry mission charting the positions and motions of over a billion stars to map the Milky Way.",
+  "fEn": [
+   "Launched in 2013 and operating at L2",
+   "Measures stars with micro-arcsecond precision",
+   "Has produced the most detailed map of our galaxy"
+  ],
+  "funEn": "Gaia is building a 3D map of a billion stars — a census of the Milky Way."
+ },
+ {
+  "id": "hayabusa",
+  "n": "隼鸟号",
+  "en": "Hayabusa",
+  "cat": "probe",
+  "by": "日本 JAXA",
+  "yr": "2003",
+  "star": 1,
+  "d": "日本宇宙航空研究开发机构的开创性任务，首次把小行星样本带回地球。",
+  "f": [
+   "2003 年发射，2010 年返回",
+   "人类首次从小行星取回样本",
+   "历经引擎故障与通信中断仍完成使命"
+  ],
+  "fun": "隼鸟号的样本舱在澳大利亚内陆着陆，走完了七年、约 50 亿公里的往返旅程。",
+  "country": "jp",
+  "year": 2003,
+  "dEn": "JAXA's pioneering mission that brought the first asteroid samples back to Earth from Itokawa.",
+  "fEn": [
+   "Launched in 2003 and returned in 2010",
+   "First sample return from an asteroid",
+   "Survived engine trouble and a lost communications link"
+  ],
+  "funEn": "Hayabusa's sample capsule landed in the Australian outback after a seven-year, 5-billion-km round trip."
+ },
+ {
+  "id": "akatsuki",
+  "n": "拂晓号",
+  "en": "Akatsuki",
+  "cat": "probe",
+  "by": "日本 JAXA",
+  "yr": "2010",
+  "star": 0,
+  "d": "日本的金星气候轨道器，在首次入轨失败五年后成功进入金星大气层。",
+  "f": [
+   "2010 年发射，2015 年入轨成功",
+   "研究金星厚厚的云层",
+   "观测闪电与大气波动"
+  ],
+  "fun": "拂晓号第一次入轨失败后等了五年才等到第二次机会——它抓住了。",
+  "country": "jp",
+  "year": 2010,
+  "dEn": "Japan's Venus Climate Orbiter, which entered Venus's atmosphere after a five-year wait following an initial failure.",
+  "fEn": [
+   "Launched in 2010, orbit achieved in 2015",
+   "Studies the planet's thick cloud deck",
+   "Tracks lightning and atmospheric waves"
+  ],
+  "funEn": "Akatsuki missed its first orbital insertion, then waited five years for a second chance — and made it."
+ },
+ {
+  "id": "hayabusa2",
+  "n": "隼鸟2号",
+  "en": "Hayabusa2",
+  "cat": "probe",
+  "by": "日本 JAXA",
+  "yr": "2014",
+  "star": 1,
+  "d": "隼鸟号的后续任务，从龙宫小行星带回样本，并在其表面释放小型着陆器。",
+  "f": [
+   "2014 年发射，2020 年带回样本",
+   "释放 MINERVA-II 巡视器与 MASCOT 着陆器",
+   "在龙宫土壤中发现水与有机物"
+  ],
+  "fun": "隼鸟2号向龙宫发射撞击器炸出新鲜物质，再把它们采集回来。",
+  "country": "jp",
+  "year": 2014,
+  "dEn": "JAXA's follow-up mission that returned samples from the asteroid Ryugu and released a small lander on its surface.",
+  "fEn": [
+   "Launched in 2014 and returned samples in 2020",
+   "Deployed the MINERVA-II rovers and MASCOT lander",
+   "Found water and organic matter in Ryugu's soil"
+  ],
+  "funEn": "Hayabusa2 fired an impactor into Ryugu to expose fresh material, then scooped it up."
+ },
+ {
+  "id": "slim",
+  "n": "SLIM 登月器",
+  "en": "SLIM",
+  "cat": "probe",
+  "by": "日本 JAXA",
+  "yr": "2024",
+  "star": 1,
+  "d": "日本的精确软着陆验证器，2024 年成功登月，使日本成为第五个实现月球软着陆的国家。",
+  "f": [
+   "2024 年 1 月着陆于希奥利陨石坑附近",
+   "实现百米级精确着陆",
+   "释放了一台小型跳跃式巡视器"
+  ],
+  "fun": "SLIM 降落在月球的斜坡上而非平坦处——一次硬核的精准落点验证。",
+  "country": "jp",
+  "year": 2024,
+  "dEn": "Japan's Smart Lander for Investigating Moon achieved a precise soft landing in 2024, making Japan the fifth nation to do so.",
+  "fEn": [
+   "Landed near the Shioli crater in January 2024",
+   "Demonstrated pinpoint landing within 100 metres",
+   "Deployed a small hopping rover on the lunar surface"
+  ],
+  "funEn": "SLIM landed on the Moon's side rather than its flat top — a technology demo that stuck the landing."
+ }
+]
