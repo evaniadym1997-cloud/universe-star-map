@@ -67,13 +67,42 @@ DEEP = {
  'parker':     (0.20,'sun', 270.0, 0.0, 'active'),
  'apollo11':   (1.00257,'moon', 120.0, 5.0, 'ended'),
  'rosetta':    (3.0,'comet 67P', 60.0, 15.0, 'ended'),
- 'hayabusa':   (1.0,'asteroid Itokawa', 30.0, 10.0, 'ended'),
+ 'hayabusa':   (1.43,'asteroid Itokawa', 30.0, 10.0, 'ended'),
  'akatsuki':   (0.723,'venus', 100.0, -5.0, 'ended'),
- 'hayabusa2':  (1.0,'asteroid Ryugu', 30.0, 10.0, 'active'),
+ 'hayabusa2':  (1.19,'asteroid Ryugu', 30.0, 10.0, 'active'),
  'slim':       (1.00257,'moon', 120.0, 5.0, 'ended'),
- 'jwst':       (1.010,'Sun-Earth L2', 180.0, 0.0, 'active'),
  'kepler':     (1.0,'heliocentric', 290.0, 45.0, 'ended'),
- 'gaia':       (1.010,'Sun-Earth L2', 180.0, 0.0, 'active'),
+}
+# 同一目标天体上的多个探测器/着陆器：按【真实着陆点经纬度】在同一坐标系内错开。
+# 否则它们在数据层完全重合——放大再多倍也分不开、也点不开。
+# 字段：所在天体, 纬度(deg, 北正), 经度(deg, 东正)
+SITE = {
+ 'curiosity':    ('mars',  -5.375, 142.42),   # 盖尔陨石坑
+ 'perseverance': ('mars',  18.44,   77.45),   # 耶泽罗陨石坑
+ 'tianwen1':     ('mars',  25.83,  117.90),   # 乌托邦平原（祝融号着陆点）
+ 'change5':      ('moon',  43.06,  -51.92),   # 风暴洋
+ 'apollo11':     ('moon',   0.674, -23.473),  # 静海
+ 'slim':         ('moon',  25.15,   13.50),   # 希奥利陨石坑
+}
+# 日地 L2 轨道层：L2 点位于地球背日面约 1.5×10⁶ km 处，处在引力鞍点上，
+# 航天器不能停在点上，必须绕着它做大尺度盘旋（晕轨道 halo / 李萨如轨道 Lissajous）。
+# 字段：轨道类型, 周期(天), X 振幅(km，沿日地线), Y 振幅(km，黄道面内切向),
+#       Z 振幅(km，黄道面外), 轨道平面, 参考历元相位(deg), 状态
+#   X：日地连线方向（+X 背离太阳，地球在 −X 侧）
+#   Y：黄道面内、与日地连线垂直（沿地球公转方向）
+#   Z：黄道北极
+L2 = {
+ # NASA/ESA：距 L2 点 250,000–832,000 km；晕轨道半长轴 83.2 万 km、半短轴 25 万 km；
+ # 黄道倾角 < 33°；周期约 6 个月（168 天）；主轴位于与日地连线垂直的 Y–Z 平面。
+ 'jwst':   ('halo',      168.0, 250000, 832000, 520000, 'yz',   0.0, 'active'),
+ # NASA Roman Press Kit (2026-08)：L2 晕轨道，近点 188,420 km / 远点 806,756 km，周期约 6 个月。
+ 'roman':   ('halo',      180.0, 188420, 806756, 560000, 'yz', 108.0, 'active'),
+ # ESA：绕 L2 半径 40 万–80 万 km，周期约 6 个月；轨道面与韦布晕轨道近垂直（X–Z 主轴），
+ # 两者的 L2 轨迹彼此分离、互不干扰（ESA: "well separated trajectories"）。
+ 'euclid': ('halo',      182.0, 620000, 450000, 480000, 'xz', 220.0, 'active'),
+ # ESA：绕 L2 的李萨如轨道 263,000 × 707,000 × 370,000 km，周期 180 天；
+ # 沿日地线前后、沿黄道面上下起伏，并时前时后地领先或滞后于地球。
+ 'gaia':   ('lissajous', 180.0, 263000, 707000, 370000, 'xyz', 300.0, 'ended'),
 }
 # 地面天文台：地球表面半径 km
 GROUND = {'fast': (6371+0, '贵州平塘', 25.65, 106.86),
@@ -101,6 +130,17 @@ for o in src:
         a,tgt,ra,dec,st = DEEP[i]
         phys[i] = dict(frame='deep', dist_km=a*AU, a=a, target=tgt, ra=ra, dec=dec,
                        status=st, src='NASA/JPL mission status')
+        if i in SITE:
+            body,slat,slon = SITE[i]
+            phys[i]['site'] = {'body':body, 'lat':slat, 'lon':slon}
+            phys[i]['src'] = 'NASA/JPL mission status + real landing-site coordinates'
+    elif i in L2:
+        typ,per,ax,ay,az,plane,ph,st = L2[i]
+        phys[i] = dict(frame='l2', a=1.010, target='Sun-Earth L2', ra=180.0, dec=0.0,
+                       status=st, orbit_type=typ, period_d=per,
+                       ax_km=ax, ay_km=ay, az_km=az, plane=plane, phase_deg=ph,
+                       l2_dist_km=1.5e6,
+                       src='NASA/ESA L2 mission orbit data')
     elif i in GROUND:
         r,site,lat,lon = GROUND[i]
         phys[i] = dict(frame='ground', dist_km=r, site=site, lat=lat, lon=lon,

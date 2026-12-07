@@ -99,15 +99,25 @@ for o in src:
                           hz=earth['hz']+dz*po)
 
 # ---------- 深空探测器：真实日心距 + 赤经赤纬方向 ----------
+# 同一目标天体上的多个着陆器（如火星三器、月球三器），按【真实着陆点经纬度】
+# 在黄道面内错开——保持彼此真实角距，方向为示意（着陆点经纬是星球本体系的）。
+SITE_R = 0.040           # 错开半径（归一化单位，与近地层 0.009–0.037 同量级）
 for o in src:
     p = o.get('phys', {})
-    if p.get('frame') != 'deep':
+    if p.get('frame') not in ('deep', 'l2'):
         continue
     hr = helioR(p['a'])
     ha = p['ra'] % 360
     cx, cz = unit(ha)
+    hx, hz = cx*hr, cz*hr
+    hy = math.sin(math.radians(p['dec']))*hr*0.35
+    st = p.get('site')
+    if st:
+        slat, slon = math.radians(st['lat']), math.radians(st['lon'])
+        hx += SITE_R*math.cos(slat)*math.sin(slon)
+        hz += SITE_R*math.cos(slat)*math.cos(slon)
     helio[o['id']] = dict(hr=hr, ha=ha, hi=p['dec'], parent=None,
-                          hx=cx*hr, hy=math.sin(math.radians(p['dec']))*hr*0.35, hz=cz*hr)
+                          hx=hx, hy=hy, hz=hz)
 
 # 任何遗漏
 for o in src:
@@ -153,6 +163,9 @@ ORIGIN = {
  'slim':      ('日本 · JAXA 宇宙航空研究开发机构', 'Japan · JAXA'),
  'hubble':    ('国际合作：美国 NASA · 欧洲 ESA', 'International: NASA (USA) · ESA (Europe)'),
  'jwst':      ('国际合作：美国 NASA · 欧洲 ESA · 加拿大 CSA', 'International: NASA (USA) · ESA (Europe) · CSA (Canada)'),
+ 'roman':     ('美国 · NASA 戈达德航天飞行中心 GSFC（主承包）· JPL · STScI · IPAC；国际合作：ESA · JAXA · CNES · MPIA',
+               'USA · NASA GSFC (lead) · JPL · STScI · IPAC; partners: ESA · JAXA · CNES · MPIA'),
+ 'euclid':    ('欧洲 · ESA 欧洲空间局（与欧几里得联盟共同建造与运营）', 'Europe · ESA (built and operated with the Euclid Consortium)'),
  'kepler':    ('美国 · NASA 开普勒计划', 'USA · NASA Kepler mission'),
  'fast':      ('中国 · 中国科学院国家天文台', 'China · National Astronomical Observatories, CAS'),
  'alma':      ('国际合作：欧洲 ESO · 美国 NRAO · 日本 NAOJ', 'International: ESO (Europe) · NRAO (USA) · NAOJ (Japan)'),
@@ -174,8 +187,8 @@ for o in out:
     zh, en = ORIGIN.get(o['id'], DEFAULT_ORIGIN)
     o['origin'] = {'zh': zh, 'en': en}
 
-assert len(out) == 58
-assert len({o['id'] for o in out}) == 58
+assert len(out) == 60
+assert len({o['id'] for o in out}) == 60
 assert len({o['id'] for o in src}) == len(src)
 
 p = ROOT/'data_v4.json'

@@ -14,9 +14,9 @@ for i in 'dfh1 beidou fengyun tiangong1 css change5 tianwen1 fast lamost'.split(
     COUNTRY[i] = 'cn'
 for i in 'sputnik glonass salyut1 mir'.split():
     COUNTRY[i] = 'ru'
-for i in 'gps starlink skylab voyager1 voyager2 pioneer10 curiosity perseverance newhorizons juno parker apollo11 kepler'.split():
+for i in 'gps starlink skylab voyager1 voyager2 pioneer10 curiosity perseverance newhorizons juno parker apollo11 kepler roman'.split():
     COUNTRY[i] = 'us'
-for i in 'galileo rosetta gaia'.split():
+for i in 'galileo rosetta gaia euclid'.split():
     COUNTRY[i] = 'eu'
 for i in 'hayabusa akatsuki hayabusa2 slim'.split():
     COUNTRY[i] = 'jp'
@@ -182,9 +182,15 @@ EN = {
 'rosetta':("ESA's comet mission that chased a comet for a decade and deployed the first lander onto its nucleus.",
  ["Launched in 2004 and reached comet 67P in 2014","Philae became the first lander on a comet","Revealed water and organic molecules on the comet"],
  "Rosetta spent ten years catching a comet that was itself racing around the Sun."),
-'gaia':("ESA's astrometry mission charting the positions and motions of over a billion stars to map the Milky Way.",
- ["Launched in 2013 and operating at L2","Measures stars with micro-arcsecond precision","Has produced the most detailed map of our galaxy"],
- "Gaia is building a 3D map of a billion stars — a census of the Milky Way."),
+'gaia':("ESA's astrometry mission that charted the positions and motions of over a billion stars before its science payload was switched off in March 2025.",
+ ["Launched in 2013 and operated at L2 for twelve years","Measured star positions with micro-arcsecond precision","Delivered the most detailed map of our galaxy ever made"],
+ "Gaia built a 3D map of a billion stars — a full census of the Milky Way."),
+'roman':("NASA's flagship infrared survey telescope, launched on a Falcon Heavy in 2026 to chart the accelerating universe from the Sun-Earth L2 point.",
+ ["2.4-metre mirror donated by the U.S. National Reconnaissance Office","300.8-megapixel Wide-Field Instrument covering 0.28 square degrees","CGI coronagraph reaches contrasts of 10^-8 to 10^-10"],
+ "Roman's mirror was originally built to spy on Earth from orbit — now it is looking the other way, all the way back to the first galaxies."),
+'euclid':("ESA's dark-universe surveyor, which is building a three-dimensional map of the cosmos out to 10 billion years of its history.",
+ ["Launched on a Falcon 9 in July 2023 and halo-orbiting L2 since August","1.2-metre Korsch telescope with a 600-megapixel visible imager","Will survey 15,000 square degrees — about a third of the whole sky"],
+ "Euclid and Roman attack the same question from opposite ends: Euclid measures cosmic expansion with enormous precision, Roman sweeps vast swaths of sky at enormous speed."),
 # ---- 新增日本 ----
 'hayabusa':("JAXA's pioneering mission that brought the first asteroid samples back to Earth from Itokawa.",
  ["Launched in 2003 and returned in 2010","First sample return from an asteroid","Survived engine trouble and a lost communications link"],
@@ -206,9 +212,17 @@ NEW = [
       f=["2004 年发射，2014 年抵达 67P 彗星","菲莱成为首个登陆彗星的着陆器","发现彗星上的水与有机分子"],
       fun="罗塞塔花了十年追赶一颗同样在高速绕太阳飞行的彗星。"),
  dict(id="gaia",n="盖亚望远镜",en="Gaia",cat="scope",by="欧洲空间局 ESA",yr="2013",star=1,
-      d="欧洲空间局的天体测量卫星，测定十亿多颗恒星的位置与运动，绘制银河系地图。",
-      f=["2013 年发射，在 L2 点工作","以微角秒精度测量恒星","已发布迄今最精细的银河系地图"],
-      fun="盖亚正在为十亿颗恒星建立三维地图——给银河系做一次人口普查。"),
+      d="欧洲空间局的天体测量卫星，测定十亿多颗恒星的位置与运动，绘制银河系地图。它在日地 L2 点工作了十二年，2025 年 3 月 27 日关闭科学载荷退役。",
+      f=["2013 年发射，2025 年 3 月关闭载荷退役","以微角秒精度测量恒星","已发布迄今最精细的银河系地图"],
+      fun="盖亚给十亿颗恒星建立了三维地图——相当于给银河系做了一次人口普查。"),
+ dict(id="roman",n="罗曼空间望远镜",en="Nancy Grace Roman Space Telescope",cat="scope",by="美国 NASA 戈达德航天飞行中心",yr="2026",star=1,
+      d="NASA 的旗舰红外巡天望远镜，2026 年 8 月 30 日由猎鹰重型火箭发射升空，同年 12 月抵达日地 L2 点并进入晕轨道。它用一面与哈勃同口径的 2.4 米主镜，搭配 3.008 亿像素的广域相机，单次视场是哈勃的 100 倍，巡天速度最高可达哈勃的 1000 倍。",
+      f=["主镜口径 2.4 米，与哈勃相同，重量却不足哈勃的四分之一","广域相机 WFI 3.008 亿像素、18 颗探测器，单次视场 0.28 平方度","日冕仪 CGI 对比度达 10⁻⁸ 至 10⁻¹⁰，可直接成像系外行星","波段 0.48–2.30 微米，覆盖可见光到近红外","2026 年 12 月进入 L2 晕轨道，2027 年 1 月正式开始科学运行"],
+      fun="罗曼的主镜来自美国国家侦察局的一批闲置侦察卫星镜面——原本用来盯着地球，如今它把镜头转向了宇宙诞生的地方。"),
+ dict(id="euclid",n="欧几里得空间望远镜",en="Euclid",cat="scope",by="欧洲空间局 ESA",yr="2023",star=1,
+      d="欧洲空间局的暗宇宙探测器，2023 年 7 月 1 日由猎鹰 9 号发射升空，一个月后抵达日地 L2 点并进入晕轨道。它用 1.2 米口径的 Korsch 望远镜与 6 亿像素的可见光相机，测绘 1.5 万平方度天区（约占全天三分之一），建成宇宙的三维地图，用以追踪暗能量如何推动宇宙加速膨胀。",
+      f=["2023 年 7 月 1 日发射，8 月抵达 L2 点","1.2 米 Korsch 望远镜 + 6 亿像素可见光相机","规划巡天 1.5 万平方度，约占全天三分之一","在轨质量 2 吨，任务寿命至少 6 年"],
+      fun="罗曼与欧几里得是一对搭档：一个以大视场快速扫描全天空，一个以极高灵敏度精修同一片宇宙——共同测量那个正在加速膨胀的宇宙。"),
  dict(id="hayabusa",n="隼鸟号",en="Hayabusa",cat="probe",by="日本 JAXA",yr="2003",star=1,
       d="日本宇宙航空研究开发机构的开创性任务，首次把小行星样本带回地球。",
       f=["2003 年发射，2010 年返回","人类首次从小行星取回样本","历经引擎故障与通信中断仍完成使命"],
@@ -237,7 +251,7 @@ for o in all_objs:
     o['dEn'], o['fEn'], o['funEn'] = dEn, fEn, funEn
 
 # 时间轴：自然天体 year=0（单列"远古/自然"），人造物按年份
-assert len(all_objs) == 57, len(all_objs)
+assert len(all_objs) == 59, len(all_objs)
 assert all(o['id'] in EN for o in all_objs), [o['id'] for o in all_objs if o['id'] not in EN]
 json.dump(all_objs, open(ROOT/'data_v2.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
 from collections import Counter

@@ -19,7 +19,7 @@ out = out.replace('/*__PROTECT__*/', protect)
 # 自检
 assert out.count('E.D.STUDIO') >= 2, 'watermark missing'
 assert 'Produced by E.D.STUDIO' in out
-assert len(data) == 75, 'expected 75 objects (58 v4 + 8 extra-solar + 9 constellations)'
+assert len(data) == 77, 'expected 77 objects (60 v4 incl. sun + 8 extra-solar + 9 constellations)'
 assert data[0]['id'] == 'sun' and data[0]['helio']['hr'] == 0
 assert sum(1 for o in data if o['cat']=='constellation') == 9
 assert sum(1 for o in data if o['phys']['frame']=='sky') == 8
@@ -37,6 +37,51 @@ for i in range(1,len(_galt)):
     assert _galt[i][1] > _galt[i-1][1], 'orbit radius must increase with altitude'
 assert 'function drawGeoOrbits' in out and 'function drawEarthMarker' in out
 assert 'id="vGeo"' in out and 'data-view="geo"' in out
+# ---------- 日地 L2 轨道层护栏 ----------
+# L2 是引力鞍点，航天器必须绕着它盘旋；韦布/罗曼/欧几里得走晕轨道，盖亚走李萨如轨道。
+# 这四台望远镜在日心视图里物理上确实同处 L2 点，所以在数据层另开一套 L2 坐标系
+# （原点 = L2 点，1 单位 = 100 万 km），保证各自独立、放大到任何倍率都能逐个点开。
+l2 = [o for o in data if o.get('phys',{}).get('frame') == 'l2']
+assert len(l2) == 4, 'expected 4 L2 telescopes (jwst/roman/euclid/gaia), got '+str(len(l2))
+assert {o['id'] for o in l2} == {'jwst','roman','euclid','gaia'}, 'L2 membership wrong'
+for o in l2:
+    assert o['l2'] and len(o['l2']['curve']) == 181, 'L2 orbit curve missing: '+o['id']
+    assert o['phys']['orbit_type'] in ('halo','lissajous'), 'bad orbit type: '+o['id']
+    assert o['phys']['period_d'] > 0 and o['l2']['r'] > 0.1, 'bad L2 orbit params: '+o['id']
+_l2p=[(o['id'],o['l2']['x'],o['l2']['y'],o['l2']['z']) for o in l2]
+_l2min=min(math.dist(a[1:],b[1:]) for a,b in itertools.combinations(_l2p,2))
+assert _l2min > 0.30, 'L2 telescopes overlap too closely: '+str(_l2min)
+assert 'function drawL2Scene' in out and 'drawL2Scene(now/1000)' in out
+assert 'id="vL2"' in out and 'data-view="l2"' in out and 'tabL2' in out
+assert 'L2_EARTH_X=-1.5' in out, 'L2 earth anchor missing'
+# ---------- 全库「数据层重叠」护栏（防止同类问题复发）----------
+# 原则：同一坐标系内任两个天体都不得重合，否则放大再多倍也分不开、点不开。
+def _coords(o):
+    if o.get('geo'):  return (o['geo']['x'], o['geo']['y'], o['geo']['z'])
+    if o.get('l2'):   return (o['l2']['x'], o['l2']['y'], o['l2']['z'])
+    if o.get('helio'):return (o['helio']['hx'], o['helio']['hy'], o['helio']['hz'])
+    return None
+_byframe={}
+for o in data:
+    if o['id']=='sun': continue
+    c=_coords(o)
+    if c is None: continue
+    _byframe.setdefault(o['phys']['frame'], []).append((o['id'], c))
+for _fr, _arr in _byframe.items():
+    if len(_arr) < 2: continue
+    _m=min(math.dist(a[1], b[1]) for a,b in itertools.combinations(_arr,2))
+    assert _m > 0.015, 'objects overlap in frame '+_fr+': '+str(_m)
+# 罗曼与欧几里得必须在场（NASA / ESA 的 L2 双雄）
+_ids={o['id'] for o in data}
+assert 'roman' in _ids and 'euclid' in _ids, 'Roman / Euclid missing'
+_r=next(o for o in data if o['id']=='roman')
+assert _r['cat']=='scope' and _r['country']=='us' and _r['phys']['frame']=='l2'
+assert 'NASA' in _r['origin']['zh'] and _r['origin']['en'], 'Roman origin/agency missing'
+assert _r['dEn'] and _r['fEn'] and _r['funEn'], 'Roman English content missing'
+assert len(_r['f']) >= 4, 'Roman facts too few'
+# 盖亚已于 2025-03 退役，状态不得再写 active
+_g=next(o for o in data if o['id']=='gaia')
+assert _g['phys']['status'] != 'active', 'Gaia retired in 2025-03, status must not be active'
 # 宇宙尺度保序：可观测宇宙边界必须比银心远，银心比比邻星远
 hr={o['id']:o['helio']['hr'] for o in data}
 assert hr['proxima'] < hr['galactic_center'] < hr['andromeda'] < hr['observable_edge']

@@ -36,13 +36,28 @@ const I18N={
  lit:{zh:"已点亮",en:"lit"},
  search:{zh:"搜索星球 / 卫星 / 空间站…",en:"Search planets / moons / stations…"},
  viewSun:{zh:"太阳系",en:"Solar System"}, viewSky:{zh:"天球",en:"Sky Map"}, viewTimeline:{zh:"时间轴",en:"Timeline"}, viewScale:{zh:"真实尺度",en:"True Scale"},
- tabSun:{zh:"太阳系",en:"System"}, tabSky:{zh:"天球",en:"Sky"}, tabTl:{zh:"时间轴",en:"Time"}, tabScale:{zh:"尺度",en:"Scale"}, tabGeo:{zh:"近地轨道",en:"Near-Earth"},
+ tabSun:{zh:"太阳系",en:"System"}, tabSky:{zh:"天球",en:"Sky"}, tabTl:{zh:"时间轴",en:"Time"}, tabScale:{zh:"尺度",en:"Scale"}, tabGeo:{zh:"近地轨道",en:"Near-Earth"}, tabL2:{zh:"L2 轨道",en:"L2 Orbits"},
  sunCore:{zh:"太阳 · 太阳系中心",en:"Sun · Centre of the Solar System"},
  random:{zh:"随机漫游",en:"Random"}, soundOn:{zh:"开",en:"On"}, soundOff:{zh:"关",en:"Off"},
  help:{zh:"玩法",en:"Guide"},
  progress:{zh:"探索进度 · Light up the cosmos",en:"Progress · Light up the cosmos"},
  tips:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
        en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
+ /* 提示语随视图切换：每个视图讲清自己「中心是谁、量了什么」 */
+ tipsByView:{
+  sun:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
+       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
+  sky:{zh:"天球视角 · 真实赤经赤纬定位 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
+       en:"Sky sphere · real RA/Dec positions · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
+  geo:{zh:"地球居中 · 卫星按真实轨道高度成环、地面台站按真实经纬度贴面 · 单指长按平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Earth at centre · orbits ring by real altitude, ground sites by real lat/lon · Long-press pan · Pinch zoom to 1000× · Tap to open"},
+  l2:{zh:"日地 L2 点居中（地球在左，150 万 km）· 韦布 / 罗曼 / 欧几里得走晕轨道，盖亚走李萨如轨道 · 单指长按平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Sun-Earth L2 at centre (Earth to the left, 1.5 M km) · JWST / Roman / Euclid on halo orbits, Gaia on a Lissajous · Long-press pan · Pinch zoom to 1000× · Tap to open"},
+  tl:{zh:"1957 → 今天 · 点任一行跳到该天体 · 单击返回",
+       en:"1957 → today · Tap any row to jump to that object · Click to go back"},
+  scale:{zh:"十组纵向排列 · 距离跨越约 17 个数量级、每行附权威出处 · 点任一行打开档案卡",
+       en:"Ten groups · distances across ~17 orders of magnitude, each with its source · Tap any row to open its card"},
+ },
  zoomIn:{zh:"放大",en:"Zoom in"}, zoomOut:{zh:"缩小",en:"Zoom out"},
  zoomLevel:{zh:"缩放倍率",en:"Zoom"},
  prev:{zh:"上一颗",en:"Prev"}, nextLit:{zh:"下一颗未点亮",en:"Next unlit"},
@@ -77,8 +92,15 @@ function applyLang(){
  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{const key=el.dataset.i18nPh;const v=I18N[key];if(v)el.placeholder=v[lang]??v.zh;});
  document.getElementById("langBtn").textContent=lang==="zh"?"中文":lang==="en"?"EN":"中 / EN";
  document.getElementById("gBtn").textContent=tx(["g1","g2","g3"][gi]||"g1");
+ applyTips();
  renderLegend(); renderFilters(); if(selected)renderCard(BYID[selected]); if(viewMode==="tl")renderTimeline(); if(viewMode==="scale")renderScale();
  try{localStorage.setItem("cosmos_lang",lang);}catch(e){}
+}
+/* 提示语按当前视图切换（每个视图说明自己的中心与量纲） */
+function applyTips(){
+ const el=document.querySelector(".tips"); if(!el)return;
+ const t=I18N.tipsByView[viewMode]; if(!t)return;
+ el.innerHTML=(lang==="en"?t.en:t.zh);
 }
 document.getElementById("langBtn").onclick=()=>{ lang=lang==="zh"?"en":lang==="en"?"both":"zh"; sfxClick(); applyLang(); };
 
@@ -138,6 +160,7 @@ const SUN_YAW=-0.38, SUN_PITCH=-1.12;
 yaw=tYaw=SUN_YAW; pitch=tPitch=SUN_PITCH;
 function coord(o){
  if(viewMode==="geo"&&o.geo)return [o.geo.x,o.geo.y,o.geo.z];
+ if(viewMode==="l2"&&o.l2)return [o.l2.x,o.l2.y,o.l2.z];
  if(viewMode==="sun"&&o.helio)return [o.helio.hx,o.helio.hy,o.helio.hz];
  return [o.x||0,o.y||0,o.z||0];
 }
@@ -343,6 +366,74 @@ function drawEarthMarker(t){
  const r=Math.min(W,H)*.105;
  pushLabel(lang==="en"?"EARTH":"地球",p.x,p.y+r+12,1,"rgba(190,228,255,.98)",{gap:12});
 }
+/* ============================================================
+   日地 L2 轨道视图：原点 = 日地 L2 点。
+   L2 是引力鞍点，航天器不能停在点上，必须绕着它做大尺度盘旋。
+   韦布 / 罗曼 / 欧几里得走晕轨道，盖亚走李萨如轨道——各按真实周期与振幅成轨，
+   于是这四台望远镜在数据层就是四个互不重合的点，放大到任何倍率都能逐个点开。
+   坐标约定：x = 沿日地连线（+x 背离太阳，地球在 −x 侧 1.5 单位 = 150 万 km），
+             y = 黄道北极（渲染器竖直轴），z = 黄道面内切向。
+   ============================================================ */
+const L2_EARTH_X=-1.5;
+function drawL2Scene(t){
+ /* 地球 */
+ const ep=projectXYZ(L2_EARTH_X,0,0,yaw,pitch,zoom,panX,panY);
+ if(ep.z<=1.4){
+  const eR=Math.min(W,H)*.045;
+  const g0=ctx.createRadialGradient(ep.x-eR*.22,ep.y-eR*.22,2,ep.x,ep.y,eR);
+  g0.addColorStop(0,"rgba(140,215,255,.62)"); g0.addColorStop(.6,"rgba(40,120,200,.46)"); g0.addColorStop(1,"rgba(20,70,140,.34)");
+  ctx.fillStyle=g0; ctx.beginPath(); ctx.arc(ep.x,ep.y,eR,0,6.2832); ctx.fill();
+  ctx.strokeStyle="rgba(150,210,255,.5)"; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(ep.x,ep.y,eR,0,6.2832); ctx.stroke();
+  pushLabel(lang==="en"?"EARTH":"地球",ep.x,ep.y+eR+13,1,"rgba(190,228,255,.98)",{gap:12});
+ }
+ /* L2 点标记（十字） */
+ const lp=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ if(lp.z<=1.4){
+  ctx.strokeStyle="rgba(255,213,120,.9)"; ctx.lineWidth=1.4;
+  ctx.beginPath();
+  ctx.moveTo(lp.x-7,lp.y); ctx.lineTo(lp.x+7,lp.y);
+  ctx.moveTo(lp.x,lp.y-7); ctx.lineTo(lp.x,lp.y+7);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(lp.x,lp.y,11,0,6.2832);
+  ctx.strokeStyle="rgba(255,213,120,.35)"; ctx.lineWidth=1; ctx.stroke();
+  pushLabel(lang==="en"?"SUN–EARTH L2":"日地 L2 点",lp.x,lp.y-13,1,"rgba(255,213,120,.98)",{gap:12});
+ }
+ /* 太阳方向：沿 L2 → 地球 的屏幕投影方向指出去（地球之外再往外就是太阳）。
+    这样无论相机怎么转，箭头方向都与「地球—L2 共线」的真实几何一致。 */
+ const vx=ep.x-lp.x, vy=ep.y-lp.y, vl=Math.hypot(vx,vy)||1;
+ const ux=vx/vl, uy=vy/vl;
+ const axp=lp.x+ux*vl*0.60, ayp=lp.y+uy*vl*0.60;
+ if(ep.z<=1.4&&lp.z<=1.4&&vl>30){
+  ctx.strokeStyle="rgba(255,200,110,.62)"; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(axp+ux*24,ayp+uy*24); ctx.lineTo(axp-ux*24,ayp-uy*24); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(axp-ux*24,ayp-uy*24);
+  ctx.lineTo(axp-ux*24+(-uy)*5.5,ayp-uy*24+(ux)*5.5);
+  ctx.lineTo(axp-ux*24-(-uy)*5.5,ayp-uy*24-(ux)*5.5);
+  ctx.closePath();
+  ctx.fillStyle="rgba(255,200,110,.62)"; ctx.fill();
+  pushLabel(lang==="en"?"TO THE SUN":"太阳方向",axp-uy*16,ayp+ux*16-9,0,"rgba(255,200,110,.92)",{gap:10});
+ }
+ /* 太阳—地球—L2 共线关系：地球与 L2 之间画一条虚线引导 */
+ const ep2=projectXYZ(L2_EARTH_X,0,0,yaw,pitch,zoom,panX,panY);
+ if(ep2.z<=1.4&&lp.z<=1.4){
+  ctx.strokeStyle="rgba(255,213,120,.22)"; ctx.lineWidth=1; ctx.setLineDash([2,5]);
+  ctx.beginPath(); ctx.moveTo(ep2.x,ep2.y); ctx.lineTo(lp.x,lp.y); ctx.stroke(); ctx.setLineDash([]);
+ }
+ /* 四条真实轨道曲线 */
+ D.forEach(o=>{
+  if(!o.l2||!visible(o))return;
+  const col=CATMAP[o.cat].color;
+  ctx.beginPath(); let started=false;
+  const cu=o.l2.curve;
+  for(let k=0;k<cu.length;k++){
+   const q=projectXYZ(cu[k][0],cu[k][1],cu[k][2],yaw,pitch,zoom,panX,panY);
+   if(q.z>1.4){started=false;continue;}
+   if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);
+  }
+  ctx.strokeStyle=hexA(col,.5); ctx.lineWidth=1.4; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+ });
+}
 /* 层级连线：卫星→母行星、近地天体→地球 */
 function drawHierarchy(pts){
  const byid=BYID;
@@ -406,8 +497,12 @@ function labelRect(l,tw,fs){
 function rectsOverlap(a,b){
  return !(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
 }
-/* 候选位置：正上方 → 正下方 → 右上 → 右下 → 左上 → 左下 → 右侧 → 左侧 → 上二格 → 下二格 */
-const LBL_CANDS=[[0,-1],[0,1],[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-2],[0,2],[1.6,-1],[-1.6,-1],[1.6,1],[-1.6,1]];
+/* 候选位置：正上方 → 正下方 → 右上 → 右下 → 左上 → 左下 → 右侧 → 左侧 → 上/下二格 → 三格 → 四角远置
+   候选半径随字号放大（gap ∝ 字号），否则两星相距仅 20 px 时，宽标签无处可放、会被整条丢弃 */
+const LBL_CANDS=[[0,-1],[0,1],[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],
+                 [0,-2],[0,2],[1.6,-1],[-1.6,-1],[1.6,1],[-1.6,1],
+                 [0,-3],[0,3],[2.4,-1],[-2.4,-1],[2.4,1],[-2.4,1],
+                 [2.4,-2.6],[-2.4,-2.6],[2.4,2.6],[-2.4,2.6]];
 function flushLabels(){
  if(!labelQueue.length)return;
  const fam=getComputedStyle(document.body).fontFamily;
@@ -428,7 +523,7 @@ function flushLabels(){
   const tw=ctx.measureText(l.text).width;
   let done=false;
   for(const cand of LBL_CANDS){
-   const gap=(l.opt.gap||6);
+   const gap=(l.opt.gap||Math.max(12,fs*1.3));
    const cx=l.x+cand[0]*gap, cy=l.y+cand[1]*gap;
    const tmp={x:cx,y:cy,opt:l.opt};
    const r=labelRect(tmp,tw,fs);
@@ -451,7 +546,7 @@ function flushLabels(){
  labelQueue.length=0;
 }
 function drawStars(t,pts){
- const order=[...D].filter(o=>visible(o)&&o.id!=="sun"&&!(viewMode==="geo"&&!o.geo)).sort((a,b)=>(pts[b.id]?.z??0)-(pts[a.id]?.z??0));
+ const order=[...D].filter(o=>visible(o)&&o.id!=="sun"&&!(viewMode==="geo"&&!o.geo)&&!(viewMode==="l2"&&!o.l2)).sort((a,b)=>(pts[b.id]?.z??0)-(pts[a.id]?.z??0));
  for(const o of order){
   const p=pts[o.id]; if(!p||p.z>1.25)continue;
   const col=CATMAP[o.cat].color;
@@ -476,8 +571,9 @@ function drawStars(t,pts){
    ctx.strokeStyle="#FFFFFF"; ctx.lineWidth=1.8;
    ctx.beginPath(); ctx.arc(p.x,p.y,R0*3+5+Math.sin(t*3)*2,0,6.28); ctx.stroke();
   }
-  /* 名称标签交给统一避让系统排布（见 labelQueue / flushLabels） */
-  if(zoom>=1.15&&p.x>-60&&p.x<W+60&&p.y>0&&p.y<H){
+  /* 名称标签交给统一避让系统排布（见 labelQueue / flushLabels）
+     L2 视图只有 4 个天体，名称始终显示，不必等放大到 1.15× */
+  if((viewMode==="l2"||zoom>=1.15)&&p.x>-60&&p.x<W+60&&p.y>0&&p.y<H){
    const nm=lang==="en"?(o.en||o.n):o.n;
    /* 地面台站贴在地球表面，标签向外偏移，避免压住地球本体 */
    const off=(viewMode==="geo"&&o.geo&&o.geo.alt_km<=0)?22:0;
@@ -509,11 +605,12 @@ function loop(now){
  drawBG(now/1000);
  if(viewMode==="sun")drawOrbits(now/1000);
  if(viewMode==="geo")drawGeoOrbits(now/1000);
+ if(viewMode==="l2")drawL2Scene(now/1000);
  const pts={}; D.forEach(o=>{pts[o.id]=project(o);});
  if(viewMode==="sun"){ drawHierarchy(pts); drawSun(now/1000); }
  else if(viewMode==="geo"){ drawEarthMarker(now/1000); }
- else drawLinks(pts);
- if(viewMode!=="geo")drawConstellations(now/1000);
+ else if(viewMode!=="l2") drawLinks(pts);
+ if(viewMode!=="geo"&&viewMode!=="l2")drawConstellations(now/1000);
  drawStars(now/1000,pts); flushLabels(); drawParticles();
  /* 倍率指示器每帧刷新 */
  const zl=document.getElementById("zoomLvl");
@@ -696,6 +793,16 @@ function flyTo(o){
   tPanY=(mobile?H*.40:H*.5)-base.y;
   return;
  }
+ if(viewMode==="l2"){
+  /* L2 视图：保持地球—L2 的取景角度，平移到目标并放大到能单独点开 */
+  const L=o.l2; if(!L)return;
+  tYaw=0.5236; tPitch=-0.3142;
+  tZoom=Math.max(tZoom,Math.min(ZOOM_MAX,5.5));
+  const c=coord(o), base=projectXYZ(c[0],c[1],c[2],tYaw,tPitch,tZoom,0,0);
+  tPanX=(mobile?W*.5:W*.36)-base.x;
+  tPanY=(mobile?H*.42:H*.5)-base.y;
+  return;
+ }
  const x=o.x,y=o.y,z=o.z;
  let ty=Math.atan2(-x,z), tp=Math.atan2(y,Math.hypot(x,z));
  while(ty-tYaw>Math.PI)ty-=6.283; while(ty-tYaw<-Math.PI)ty+=6.283;
@@ -708,6 +815,9 @@ function flyTo(o){
 function selectedIndex(){ return selected?D.findIndex(o=>o.id===selected):-1; }
 function select(o){
  if(viewMode==="tl"||viewMode==="scale")switchView(o.geo?"geo":"sun");
+ /* 日心视图里 L2 层的四台望远镜落在同一个点（物理上确实同处 L2），
+    放大也分不开——所以点中它们时自动切到独立的 L2 视图，而不是把用户卡在原地 */
+ else if(viewMode==="sun"&&o.l2)switchView("l2");
  selected=o.id; selectedIndex.cache=null;
  flyTo(o); sfxWhoosh(); renderCard(o);
  card.classList.add("on"); cardOpen=true;
@@ -833,7 +943,8 @@ const tl=document.getElementById("tl"),tlBody=document.getElementById("tlBody");
 const sc=document.getElementById("sc"),scBody=document.getElementById("scBody");
 function switchView(mode){
  viewMode=mode;
- const isTl=mode==="tl", isSc=mode==="scale", isGeo=mode==="geo", isCanvas=(mode==="sky"||mode==="sun"||isGeo), isSun=mode==="sun";
+ const isTl=mode==="tl", isSc=mode==="scale", isGeo=mode==="geo", isL2=mode==="l2",
+       isCanvas=(mode==="sky"||mode==="sun"||isGeo||isL2), isSun=mode==="sun";
  tl.classList.toggle("on",isTl); sc.classList.toggle("on",isSc);
  cv.style.display=isCanvas?"block":"none";
  document.querySelectorAll(".vtab").forEach(b=>b.classList.toggle("on",b.dataset.view===mode));
@@ -848,8 +959,19 @@ function switchView(mode){
   closeCard(); tYaw=-.55; tPitch=-.42; tZoom=1.9; tPanX=0; tPanY=0;
   yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=0; panY=0;
  }
+ if(isL2){
+  /* L2 视图：原点 = 日地 L2 点，地球在 −x 侧 1.5 单位（150 万 km）。
+     取景要让「地球 + 四条晕轨道 + 太阳方向」同框，因此整体略缩并右移（避开左侧图例栏）。 */
+  closeCard();
+  const l2pan=Math.min(140,Math.max(0,W*0.10));
+  /* 取景角经数值寻优：四台望远镜在屏幕上最小间距 ≈216 px，
+     同时地球在左、L2 点偏右、轨道曲线不压 HUD */
+  tYaw=0.5236; tPitch=-0.3142; tZoom=1.25; tPanX=l2pan; tPanY=-20;
+  yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=l2pan; panY=-20;
+ }
  if(isTl){ closeCard(); renderTimeline(); }
  if(isSc){ closeCard(); renderScale(); }
+ applyTips();
 }
 ["sun","sky","tl","scale"].forEach(v=>{
  const b=document.getElementById("v"+v[0].toUpperCase()+v.slice(1));
@@ -875,6 +997,10 @@ function renderScale(){
    s:"CelesTrak GP 2026-12-03 · 地心距 = 地球半径 6,371 km + 轨道高度",
    f:o=>o.phys.frame==="geo", k:o=>o.phys.dist_km,
    m:o=>`倾角 ${o.phys.inc}° · ${o.phys.status==="active"?"在轨":"已退役"} · ${o.phys.epoch||""}`},
+  {t:{zh:"日地 L2 轨道 · 绕 L2 点的大尺度盘旋",en:"Sun-Earth L2 orbits · wide loops around the L2 point"},
+   s:"NASA / ESA 任务轨道数据 · L2 点距地球 1.5×10⁶ km · 轨道按真实类型、周期与振幅建模",
+   f:o=>o.phys.frame==="l2", k:o=>o.l2.r,
+   m:o=>`${o.phys.orbit_type==="lissajous"?"李萨如轨道":"晕轨道"} · 周期 ${o.phys.period_d} 天 · 距 L2 约 ${Math.round(o.l2.r*100)} 万 km`},
   {t:{zh:"太阳系行星 · 按轨道半长轴由近及远",en:"Solar-system planets · ordered by semi-major axis"},
    s:"NASA NSSDC Planetary Fact Sheet / JPL J2000 mean orbital elements",
    f:o=>o.phys.frame==="helio", k:o=>o.phys.a,

@@ -76,6 +76,60 @@ JS_GEO = r"""
 })()
 """
 
+# 日地 L2 轨道视图专项：韦布 / 罗曼 / 欧几里得 / 盖亚 必须各有独立位置，
+# 且在 1000× 上限下仍然分得开（数据层若重合，放大再多倍也分不开——已反复出现的问题）
+JS_L2 = r"""
+(()=>{
+ document.getElementById('veil').style.display='none';
+ document.getElementById('vL2').click();
+ /* 相机是缓动的，量测前先让它落到目标位，否则量到的是过渡中的瞬时位置 */
+ yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=tPanX; panY=tPanY;
+ var g=D.filter(function(o){return o.l2;});
+ var mind=1e9;
+ for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++){
+  var a=project(g[i]), b=project(g[j]);
+  mind=Math.min(mind,Math.hypot(a.x-b.x,a.y-b.y));
+ }
+ /* 放大到上限 1000× 后是否仍分得开 */
+ var z0=zoom; zoom=ZOOM_MAX;
+ var mind2=1e9;
+ for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++){
+  var a=project(g[i]), b=project(g[j]);
+  mind2=Math.min(mind2,Math.hypot(a.x-b.x,a.y-b.y));
+ }
+ zoom=z0;
+ /* 避让系统若找不到空位会整条丢弃标签 —— 四台望远镜的名字必须全部画出来 */
+ var drawn=[];
+ var origFill=CanvasRenderingContext2D.prototype.fillText;
+ CanvasRenderingContext2D.prototype.fillText=function(t,x,y){
+  if(typeof t==='string'&&t.length>3)drawn.push(t);
+  return origFill.call(this,t,x,y);
+ };
+ labelQueue.length=0;
+ drawL2Scene(0);
+ var pts2={}; D.forEach(function(o){pts2[o.id]=project(o);});
+ drawStars(0,pts2);
+ flushLabels();
+ CanvasRenderingContext2D.prototype.fillText=origFill;
+ var missing=g.map(function(o){return o.n;}).filter(function(n){return drawn.indexOf(n)<0;});
+ /* 日心视图点中 L2 天体应自动切到 L2 视图（否则用户被卡在重合点上） */
+ switchView('sun');
+ var before=viewMode;
+ select(BYID.roman);
+ var after=viewMode;
+ return JSON.stringify({
+  count:g.length, minScreenDist:Math.round(mind),
+  minScreenDistAtMaxZoom:Math.round(mind2),
+  hasL2Draw:typeof drawL2Scene==='function',
+  l2TabBound:!!document.getElementById('vL2').onclick,
+  tabs:document.querySelectorAll('.vtab').length,
+  sunModeBefore:before, autoSwitch:after,
+  names:g.map(function(o){return o.n;}),
+  drawnLabels:drawn, missingLabels:missing
+ });
+})()
+"""
+
 def _eval(js, viewport=('390','844')):
     subprocess.run([AB,'open','file://'+HTML], capture_output=True, check=True)
     try:
@@ -102,13 +156,15 @@ def run():
         return 1
     for g in ['zoom>=1.15','function flushLabels','function pushLabel','function rectsOverlap',
               'LBL_CANDS','function zoomStep','id="zoomLvl"','function drawGeoOrbits',
-              'id="vGeo"']:
+              'id="vGeo"','function drawL2Scene','id="vL2"','data-view="l2"','tabL2',
+              'viewMode==="l2"',"viewMode===\"l2\"&&!o.l2"] :
         if g not in src:
             print('FAIL 高倍率/标签/近地护栏缺失:', g)
             return 1
 
     data = _eval(JS)
     geo = _eval(JS_GEO, ('1440','900'))
+    l2 = _eval(JS_L2, ('1440','900'))
 
     ok = True
     print('=== 缩放回归测试 ===')
@@ -127,6 +183,13 @@ def run():
     print(f"  视图切换              {geo['mode']}  |  天体数 {geo['count']}")
     print(f"  最小屏幕间距          {geo['minScreenDist']} px")
     print(f"  视图标签页            {geo['tabs']} 个  |  按钮已绑定 {'是' if geo['geoTabBound'] else '否'}")
+    print('--- 日地 L2 轨道视图 ---')
+    print(f"  望远镜数量            {l2['count']} 台：{'、'.join(l2['names'])}")
+    print(f"  最小屏幕间距          {l2['minScreenDist']} px")
+    print(f"  1000× 上限下间距      {l2['minScreenDistAtMaxZoom']} px")
+    print(f"  L2 视图绘制            {'在' if l2['hasL2Draw'] else '缺失'}  |  标签按钮已绑定 {'是' if l2['l2TabBound'] else '否'}")
+    print(f"  日心视图点选自动切换   {l2['sunModeBefore']} → {l2['autoSwitch']}")
+    print(f"  名称标签全部可见       {'是' if not l2.get('missingLabels') else '否 '+str(l2.get('missingLabels'))}")
 
     if data['zoomAfter'] <= 100:
         print('FAIL 放大受旧上限限制（应能超过 100×）'); ok = False
@@ -156,6 +219,22 @@ def run():
         print('FAIL 近地天体仍互相重叠（间距过小）'); ok = False
     if not geo['geoTabBound']:
         print('FAIL 视图标签按钮未绑定事件'); ok = False
+    if geo['tabs'] != 6:
+        print('FAIL 视图标签页数量异常（应为 6，含 L2 轨道）'); ok = False
+    if l2['count'] != 4:
+        print('FAIL L2 层望远镜数量不对（应为 4）'); ok = False
+    if l2['minScreenDist'] < 10:
+        print('FAIL L2 望远镜在默认倍率下仍互相重叠'); ok = False
+    if l2['minScreenDistAtMaxZoom'] < 10:
+        print('FAIL L2 望远镜放大到 1000× 后仍分不开'); ok = False
+    if not l2['hasL2Draw']:
+        print('FAIL L2 视图绘制函数缺失'); ok = False
+    if not l2['l2TabBound']:
+        print('FAIL L2 视图标签按钮未绑定事件'); ok = False
+    if l2['autoSwitch'] != 'l2':
+        print('FAIL 日心视图点选 L2 天体未自动切换到 L2 视图'); ok = False
+    if l2.get('missingLabels'):
+        print('FAIL L2 视图有望远镜名称被避让系统丢弃（看不见名字）：'+str(l2['missingLabels'])); ok = False
     print('结果:', 'PASS ✅' if ok else 'FAIL ❌')
     return 0 if ok else 1
 

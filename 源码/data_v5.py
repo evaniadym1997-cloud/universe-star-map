@@ -341,6 +341,69 @@ for o in out:
     o.pop('_geo_arg', None)
     o.pop('_geo_raan', None)
 
+# ============================================================
+# 日地 L2 轨道坐标系（l2）：原点 = 日地 L2 点。
+# L2 点在地球背日面约 1.5×10⁶ km 处，是引力鞍点，航天器不能停在点上，
+# 必须绕着它做大尺度盘旋（晕轨道 halo / 李萨如轨道 Lissajous）。
+#
+# 为什么必须单独开一套坐标系：
+#   在日心视图里，这些望远镜全都落在同一个日心距 + 同一个方向上——
+#   数据层完全重合，放大再多倍也分不开。因此这里为 L2 层建立独立坐标系：
+#   原点取 L2 点，X 沿日地连线（+X 背离太阳，地球在 −X 侧 1.5 单位），
+#   Y 在黄道面内垂直于日地连线，Z 指向黄道北极。
+#   1 归一化单位 = 100 万 km，于是 25 万–83 万 km 的晕轨道张角刚好铺满画面。
+#
+# 轨道模型（相位角 t）：
+#   halo / 平面 'yz'（韦布、罗曼）：主轴在垂直于日地连线的 Y–Z 平面，
+#        X 为二倍频小分量（径向微幅进退）——真实的晕轨道即如此。
+#   halo / 平面 'xz'（欧几里得）：主轴取 X–Z 平面，与韦布晕轨道近垂直，
+#        二者的 L2 轨迹彼此分离、互不干扰（ESA: "well separated trajectories"）。
+#   lissajous（盖亚）：三轴李萨如，沿日地线前后、黄道面上下起伏。
+# ============================================================
+L2_UNIT_KM = 1.0e6          # 1 归一化单位 = 100 万 km
+L2_EARTH_X = -1.5           # 地球在 L2 坐标系中的位置（-1.5 × 100 万 km）
+
+def l2_orbit_km(typ, plane, ax, ay, az, t):
+    """轨道相位角 t（弧度）→ 相对 L2 点的三维偏移（km）"""
+    if typ == 'lissajous':
+        return (ax*math.cos(2*t), ay*math.cos(t), az*math.sin(3*t))
+    if plane == 'xz':
+        return (ax*math.cos(t), ay*math.cos(2*t), az*math.sin(t))
+    return (ax*math.cos(2*t), ay*math.cos(t), az*math.sin(t))
+
+_l2 = [o for o in out if o.get('phys', {}).get('frame') == 'l2']
+for o in _l2:
+    p = o['phys']
+    ax, ay, az = p['ax_km'], p['ay_km'], p['az_km']
+    typ, plane = p['orbit_type'], p['plane']
+    X, Y, Z = l2_orbit_km(typ, plane, ax, ay, az, math.radians(p['phase_deg']))
+    # 渲染器坐标约定：x–z 为水平面、y 为竖直（极轴）方向。
+    # 因此把「径向 / 黄道切向 / 黄道北」映射为 渲染(x=径向, y=黄道北, z=黄道切向)。
+    def _scene(rad, tan, nor):
+        return (rad/L2_UNIT_KM, nor/L2_UNIT_KM, tan/L2_UNIT_KM)
+    curve = []
+    for k in range(181):
+        t = 2*math.pi*k/180
+        cR, cT, cN = l2_orbit_km(typ, plane, ax, ay, az, t)
+        curve.append(_scene(cR, cT, cN))
+    sx, sy, sz = _scene(X, Y, Z)
+    o['l2'] = {'x': sx, 'y': sy, 'z': sz,
+               'rad_km': X, 'tan_km': Y, 'nor_km': Z,
+               'r': math.sqrt(X*X + Y*Y + Z*Z)/L2_UNIT_KM,
+               'type': typ, 'plane': plane, 'period_d': p['period_d'],
+               'ax_km': ax, 'ay_km': ay, 'az_km': az,
+               'curve': curve, 'earth_x': L2_EARTH_X}
+
+# L2 层必须彼此可分辨：任两天体的间距都不得小于 0.30 单位（= 30 万 km），
+# 否则又会退回「数据层重叠、放大也分不开」的老问题。
+for i in range(len(_l2)):
+    for j in range(i+1, len(_l2)):
+        a, b = _l2[i], _l2[j]
+        d = math.dist((a['l2']['x'], a['l2']['y'], a['l2']['z']),
+                      (b['l2']['x'], b['l2']['y'], b['l2']['z']))
+        assert d > 0.30, (a['id'], b['id'], round(d, 4))
+print('L2 layer:', [(o['id'], round(o['l2']['r'], 3)) for o in _l2])
+
 p = ROOT/'data_v5.json'
 json.dump(out, open(p,'w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
 print('built', p.name, len(out), 'objects')
