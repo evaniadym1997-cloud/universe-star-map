@@ -41,24 +41,25 @@ const I18N={
  random:{zh:"随机漫游",en:"Random"}, soundOn:{zh:"开",en:"On"}, soundOff:{zh:"关",en:"Off"},
  help:{zh:"玩法",en:"Guide"},
  progress:{zh:"探索进度 · Light up the cosmos",en:"Progress · Light up the cosmos"},
- tips:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
-       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
+ tips:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
  /* 提示语随视图切换：每个视图讲清自己「中心是谁、量了什么」 */
  tipsByView:{
-  sun:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
-       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
-  sky:{zh:"天球视角 · 真实赤经赤纬定位 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指捏合放大到 1000× · 点击查看",
-       en:"Sky sphere · real RA/Dec positions · Quick drag rotate · Long-press pan (or tap ✥) · Pinch zoom to 1000× · Tap to open"},
-  geo:{zh:"地球居中 · 卫星按真实轨道高度成环、地面台站按真实经纬度贴面 · 单指长按平移 · 双指捏合放大到 1000× · 点击查看",
-       en:"Earth at centre · orbits ring by real altitude, ground sites by real lat/lon · Long-press pan · Pinch zoom to 1000× · Tap to open"},
-  l2:{zh:"日地 L2 点居中（地球在左，150 万 km）· 韦布 / 罗曼 / 欧几里得走晕轨道，盖亚走李萨如轨道 · 单指长按平移 · 双指捏合放大到 1000× · 点击查看",
-       en:"Sun-Earth L2 at centre (Earth to the left, 1.5 M km) · JWST / Roman / Euclid on halo orbits, Gaia on a Lissajous · Long-press pan · Pinch zoom to 1000× · Tap to open"},
+  sun:{zh:"太阳居中 · 行星→恒星→星系→宇宙边界真实尺度 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Sun at centre · planets→stars→galaxies→cosmic horizon · Quick drag rotate · Long-press pan (or tap ✥) · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
+  sky:{zh:"天球视角 · 真实赤经赤纬定位 · 单指短拖旋转 · 单指长按平移（或点右侧 ✥）· 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Sky sphere · real RA/Dec positions · Quick drag rotate · Long-press pan (or tap ✥) · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
+  geo:{zh:"地球居中 · 卫星按真实轨道高度成环、地面台站按真实经纬度贴面 · 单指长按平移 · 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Earth at centre · orbits ring by real altitude, ground sites by real lat/lon · Long-press pan · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
+  l2:{zh:"日地 L2 点居中（地球在左，150 万 km）· 韦布 / 罗曼 / 欧几里得走晕轨道，盖亚走李萨如轨道 · 单指长按平移 · 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
+       en:"Sun-Earth L2 at centre (Earth to the left, 1.5 M km) · JWST / Roman / Euclid on halo orbits, Gaia on a Lissajous · Long-press pan · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
   tl:{zh:"1957 → 今天 · 点任一行跳到该天体 · 单击返回",
        en:"1957 → today · Tap any row to jump to that object · Click to go back"},
-  scale:{zh:"十组纵向排列 · 距离跨越约 17 个数量级、每行附权威出处 · 点任一行打开档案卡",
-       en:"Ten groups · distances across ~17 orders of magnitude, each with its source · Tap any row to open its card"},
+  scale:{zh:"十组纵向排列 · 距离跨越约 {ORD} 个数量级、每行附权威出处 · 点任一行打开档案卡",
+       en:"Ten groups · distances across ~{ORD} orders of magnitude, each with its source · Tap any row to open its card"},
  },
  zoomIn:{zh:"放大",en:"Zoom in"}, zoomOut:{zh:"缩小",en:"Zoom out"},
+ wheelMode:{zh:"滚轮",en:"Wheel"}, wheelPan:{zh:"平移",en:"Pan"}, wheelZoom:{zh:"缩放",en:"Zoom"},
  zoomLevel:{zh:"缩放倍率",en:"Zoom"},
  prev:{zh:"上一颗",en:"Prev"}, nextLit:{zh:"下一颗未点亮",en:"Next unlit"},
  didyouknow:{zh:"冷知识 · DID YOU KNOW",en:"DID YOU KNOW"},
@@ -68,8 +69,8 @@ const I18N={
  timelineSub:{zh:"1957 → TODAY · SPACE EXPLORATION TIMELINE",en:"1957 → TODAY · SPACE EXPLORATION TIMELINE"},
  backSky:{zh:"返回星图",en:"Back to sky"}, backSun:{zh:"返回太阳系",en:"Back to solar system"},
  guide1:{zh:"欢迎来到宇宙探索星图",en:"Welcome to the Cosmos Explorer"},
- guide1t:{zh:"这里藏着 <b>75 颗星</b>：<b>太阳居中</b>，行星沿真实轨道环绕；向外是比邻星、天狼星、银心、仙女座星系直到可观测宇宙边界，还有真实坐标的星座。<br>拖动旋转，点击星星，点亮属于你的宇宙。",
-          en:"<b>75 objects</b>: the <b>Sun at the centre</b>, planets on real orbits, then Proxima Centauri, Sirius, the Galactic Centre, Andromeda and the observable universe — plus real-coordinate constellations.<br>Drag to rotate, tap a star, and light up your own cosmos."},
+ guide1t:n=>({zh:`这里藏着 <b>${n} 颗星</b>：<b>太阳居中</b>，行星沿真实轨道环绕；向外是比邻星、天狼星、银心、仙女座星系直到可观测宇宙边界，还有真实坐标的星座。<br>拖动旋转，点击星星，点亮属于你的宇宙。`,
+          en:`<b>${n} objects</b>: the <b>Sun at the centre</b>, planets on real orbits, then Proxima Centauri, Sirius, the Galactic Centre, Andromeda and the observable universe — plus real-coordinate constellations.<br>Drag to rotate, tap a star, and light up your own cosmos.`}),
  guide2:{zh:"以太阳为中心探索太阳系",en:"Explore a Sun-centred solar system"},
  guide2t:{zh:"太阳恒在原点：同心圆环是行星轨道（按真实半长轴排序），向外依次是邻近恒星、银心、星系与可观测宇宙边界，粉色连线是 IAU 星座。<br><b>单指短拖</b>旋转、<b>长按</b>平移、<b>双指捏合</b>放大到 1000×（足以把轨道高度只差数百公里的空间站彻底分开）；切「真实尺度」看各层真实距离与权威出处。",
           en:"The Sun stays at the origin: concentric rings are planetary orbits, then nearby stars, the Galactic Centre, galaxies and the observable horizon; pink lines are IAU constellations.<br><b>Quick drag</b> rotates, <b>long-press</b> pans, <b>pinch</b> zooms to 1000× (enough to separate stations whose orbits differ by only a few hundred km). Open True Scale for real distances and sources."},
@@ -93,14 +94,27 @@ function applyLang(){
  document.getElementById("langBtn").textContent=lang==="zh"?"中文":lang==="en"?"EN":"中 / EN";
  document.getElementById("gBtn").textContent=tx(["g1","g2","g3"][gi]||"g1");
  applyTips();
+ applyWheelMode();
  renderLegend(); renderFilters(); if(selected)renderCard(BYID[selected]); if(viewMode==="tl")renderTimeline(); if(viewMode==="scale")renderScale();
  try{localStorage.setItem("cosmos_lang",lang);}catch(e){}
 }
 /* 提示语按当前视图切换（每个视图说明自己的中心与量纲） */
+/* 「跨越多少个数量级」由数据实算：写死的数字曾把 19.8 说成 17，与真实参数脱节 */
+function scaleOrders(){
+ const v=[];
+ D.forEach(o=>{const p=o.phys||{};let x=null;
+  if(p.frame==="geo"||p.frame==="deep") x=p.dist_km*1000;
+  else if(p.frame==="helio") x=p.a*1.495978707e11;
+  else if(p.frame==="ground") x=6.371e6;
+  else if(p.frame==="sky"||p.frame==="constellation") x=p.dist_m;
+  if(x>0) v.push(x);});
+ if(v.length<2) return "0";
+ return (Math.log10(Math.max.apply(null,v)/Math.min.apply(null,v))).toFixed(1);
+}
 function applyTips(){
  const el=document.querySelector(".tips"); if(!el)return;
  const t=I18N.tipsByView[viewMode]; if(!t)return;
- el.innerHTML=(lang==="en"?t.en:t.zh);
+ el.innerHTML=(lang==="en"?t.en:t.zh).replace(/\{ORD\}/g, scaleOrders());
 }
 document.getElementById("langBtn").onclick=()=>{ lang=lang==="zh"?"en":lang==="en"?"both":"zh"; sfxClick(); applyLang(); };
 
@@ -481,6 +495,8 @@ function drawLinks(pts){
    ============================================================ */
 const labelQueue=[];
 /* prio: 2=选中 1=已点亮 0=普通；constellation 名称用 0 但单独通道 */
+/* 簇心天体：其他天体聚拢在其周围，名字必须优先显示 */
+const LBL_HUB=new Set(['moon']);
 function pushLabel(text,x,y,prio,color,opts){
  if(!text)return;
  labelQueue.push({text,x,y,prio:prio||0,color:color||"rgba(232,244,242,.92)",opt:opts||{}});
@@ -503,6 +519,20 @@ const LBL_CANDS=[[0,-1],[0,1],[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],
                  [0,-2],[0,2],[1.6,-1],[-1.6,-1],[1.6,1],[-1.6,1],
                  [0,-3],[0,3],[2.4,-1],[-2.4,-1],[2.4,1],[-2.4,1],
                  [2.4,-2.6],[-2.4,-2.6],[2.4,2.6],[-2.4,2.6]];
+/* 宽度感知候选位（居中标签用）：推出距离按「标签自身宽度」放大。
+   旧方案只按字号定 gap，「阿耳忒弥斯 2 号」这类长标签宽约 100 px，
+   在密集星簇里 24 个固定候选位全部落空 → 标签被整条丢弃（罗曼、阿耳忒弥斯都踩过）。 */
+function labelCands(tw,fs){
+ const g=Math.max(12,fs*1.3), hw=tw/2, hh=fs*0.72;
+ return [[0,-(g+hh)],[0,(g+hh)],
+         [(g+hw),0],[-(g+hw),0],
+         [(g+hw*0.85),-(g+hh)],[(g+hw*0.85),(g+hh)],
+         [-(g+hw*0.85),-(g+hh)],[-(g+hw*0.85),(g+hh)],
+         [0,-(2*g+2*hh)],[0,(2*g+2*hh)],
+         [(g+hw*1.45),-(g+hh)],[(g+hw*1.45),(g+hh)],
+         [-(g+hw*1.45),-(g+hh)],[-(g+hw*1.45),(g+hh)],
+         [0,-(3*g+3*hh)],[0,(3*g+3*hh)]];
+}
 function flushLabels(){
  if(!labelQueue.length)return;
  const fam=getComputedStyle(document.body).fontFamily;
@@ -522,10 +552,18 @@ function flushLabels(){
   ctx.font="600 "+fs.toFixed(1)+"px "+fam;
   const tw=ctx.measureText(l.text).width;
   let done=false;
-  for(const cand of LBL_CANDS){
-   const gap=(l.opt.gap||Math.max(12,fs*1.3));
-   const cx=l.x+cand[0]*gap, cy=l.y+cand[1]*gap;
-   const tmp={x:cx,y:cy,opt:l.opt};
+  const fixed=!!l.opt.align;
+  const gap=(l.opt.gap||Math.max(12,fs*1.3));
+  const cands=fixed?LBL_CANDS:labelCands(tw,fs);
+  for(let ci=0;ci<cands.length;ci++){
+   const c=cands[ci];
+   let cx,cy,al=l.opt.align||null;
+   if(fixed){ cx=l.x+c[0]*gap; cy=l.y+c[1]*gap; }
+   else{
+    cx=l.x+c[0]; cy=l.y+c[1];
+    if(!al) al=c[0]<0?"right":c[0]>0?"left":"center";
+   }
+   const tmp={x:cx,y:cy,opt:{align:al}};
    const r=labelRect(tmp,tw,fs);
    if(r.x<2||r.y<2||r.x+r.w>W-2||r.y+r.h>H-2)continue;
    let hit=false;
@@ -533,7 +571,7 @@ function flushLabels(){
    if(!hit)for(const u of uiRects){ if(rectsOverlap(r,u)){hit=true;break;} }
    if(hit)continue;
    ctx.font="600 "+fs.toFixed(1)+"px "+fam;
-   ctx.textAlign=l.opt.align||"center";
+   ctx.textAlign=al||"center";
    ctx.fillStyle=l.color;
    ctx.fillText(l.text,cx,cy);
    placed.push(r);
@@ -577,7 +615,12 @@ function drawStars(t,pts){
    const nm=lang==="en"?(o.en||o.n):o.n;
    /* 地面台站贴在地球表面，标签向外偏移，避免压住地球本体 */
    const off=(viewMode==="geo"&&o.geo&&o.geo.alt_km<=0)?22:0;
-   pushLabel(nm,p.x,p.y-R0-6-off,0,(selected===o.id?2:(o.lit?1:0)),col);
+   /* 标签优先级：被选中 > 簇心天体（月球——阿波罗/嫦娥/SLIM/阿耳忒弥斯全聚在它周围，
+      月球名一丢，整簇就没有方位了）> 已点亮 > 普通。
+      注意 prio 与 color 的位置此前写反：prio 恒为 0，且 fillStyle 被赋成非法数字而被浏览器忽略，
+      标签既抢不到位置、颜色也沿用上一个星点。 */
+   const prio=selected===o.id?3:(LBL_HUB.has(o.id)?2:(o.lit?1:0));
+   pushLabel(nm,p.x,p.y-R0-6-off,prio,col);
   }
   o._sx=p.x; o._sy=p.y; o._sr=R0; o._vis=true;
  }
@@ -710,12 +753,35 @@ cv.addEventListener("pointerup",e=>{
  if(!dragging)return; dragging=false;
  if(!moved&&!wasPan){ const o=hit(e.clientX,e.clientY); if(o)select(o); else closeCard(); }
 });
-cv.addEventListener("pointercancel",e=>{ clearHold(); activePointers.delete(e.pointerId); dragging=false; if(panMode)exitPanMode(); });
-/* 滚轮：普通滚轮按方向步进；触控板捏合会带 ctrlKey，按 delta 连续缩放 */
+/* 浏览器接管手势时必发 pointercancel。若不同时复位 pinch 状态，
+   multiTouch() 会永远为 true，单指旋转 / 长按平移 / 双指捏合会全部失灵。 */
+cv.addEventListener("pointercancel",e=>{
+ clearHold(); activePointers.delete(e.pointerId);
+ dragging=false; if(panMode)exitPanMode();
+ if(pinching||!activePointers.size){ pinching=false; pinchD=0; pinchMid=null; }
+});
+/* 滚轮 / 触控板双指：
+   · ctrl+滚轮（触控板捏合）→ 焦点缩放，任何模式都生效
+   · 普通滚轮 → 按 wheelMode 分流。默认「平移」：触控板双指滑动必须能左右上下移动画面；
+     若一律当缩放处理，双指手势会全部变成缩放（横向滑动 deltaY=0 还会一路放大到几十倍），
+     这是反复出现过的老问题。可在底部按钮一键切回「缩放」给鼠标滚轮用户。 */
+let wheelMode=(()=>{try{return localStorage.getItem("cosmos_wheel_mode")||"pan";}catch(e){return "pan";}})();
+function applyWheelMode(){
+ const b=document.getElementById("wheelMode"); if(!b)return;
+ const label=tx(wheelMode==="pan"?"wheelPan":"wheelZoom");
+ const v=document.getElementById("wheelModeVal"); if(v)v.textContent=label;
+ b.title=label; b.setAttribute("aria-label",label);
+}
 cv.addEventListener("wheel",e=>{
  e.preventDefault();
- const f=e.ctrlKey?Math.exp(-e.deltaY*.01):(e.deltaY>0?zoomStep(-1):zoomStep(1));
- zoomAt(f,e.clientX,e.clientY,true);
+ if(e.ctrlKey||e.metaKey){ zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY,true); return; }
+ if(wheelMode==="pan"){
+  const k=e.deltaMode===1?16:(e.deltaMode===2?400:1);
+  const dx=(e.deltaX||0)*k, dy=(e.deltaY||0)*k;
+  if(dx||dy){ panX+=dx; panY+=dy; tPanX+=dx; tPanY+=dy; }
+  return;
+ }
+ zoomAt(e.deltaY>0?zoomStep(-1):zoomStep(1),e.clientX,e.clientY,true);
 },{passive:false});
 /* 双指捏合：跟随双指中点平移，并以中点为锚点缩放；阻止浏览器整页缩放 */
 cv.addEventListener("touchstart",e=>{
@@ -732,11 +798,18 @@ cv.addEventListener("touchstart",e=>{
 },{passive:false});
 cv.addEventListener("touchmove",e=>{
  rememberTouch(e);
- if(e.touches.length===2&&pinchD){
+ if(e.touches.length===2){
   e.preventDefault();
   const p=pointers(e);
   const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
   const m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
+  if(!pinchD){
+   /* 自愈：浏览器合并事件时可能漏掉 touchstart，pinchD 为 0 会让捏合完全无响应，
+      浏览器随即接管手势 → 整页放大。这里补算基准，捏合立刻恢复。 */
+   pinching=true; clearHold(); if(panMode)exitPanMode();
+   dragging=false; velY=velP=0;
+   pinchD=d; pinchMid=m; return;
+  }
   const dx=m.x-pinchMid.x,dy=m.y-pinchMid.y;
   panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;
   zoomAt(d/pinchD,m.x,m.y,true);
@@ -877,6 +950,12 @@ document.getElementById("reset").onclick=()=>{
 };
 document.getElementById("zoomIn").onclick=()=>zoomAt(zoomStep(1),W/2,H/2);
 document.getElementById("zoomOut").onclick=()=>zoomAt(zoomStep(-1),W/2,H/2);
+const wmBtn=document.getElementById("wheelMode");
+if(wmBtn)wmBtn.onclick=()=>{
+ wheelMode=wheelMode==="pan"?"zoom":"pan";
+ try{localStorage.setItem("cosmos_wheel_mode",wheelMode);}catch(e){}
+ applyWheelMode(); sfxClick();
+};
 document.getElementById("sound").onclick=e=>{soundOn=!soundOn;e.currentTarget.querySelector("[data-i18n]").textContent=soundOn?tx("soundOn"):tx("soundOff");if(soundOn)sfxClick();};
 
 /* ============================================================
@@ -1022,7 +1101,11 @@ function renderScale(){
    f:o=>o.phys.frame==="sky"&&o.cat!=="scope", k:o=>o.phys.dist_m,
    m:o=>`距离 ${dly(o)} · RA ${o.phys.ra}° / Dec ${o.phys.dec}° · ${o.phys.src}`},
   {t:{zh:"星系与宇宙边界 · 从银心到可观测宇宙",en:"Galaxies & cosmic horizon · from the Galactic Centre to the observable universe"},
-   s:"IAU / GRAVITY 2019 / EHT 2022 / Planck 2018 · 距离跨越 8 个数量级",
+   /* 数量级跨度由数据实时算出，写死曾把 6.2 个数量级说成 8 个 —— 与真实参数不符 */
+   s:()=>{const g2=D.filter(o=>o.phys.frame==="sky"&&o.cat==="scope").map(o=>o.phys.dist_m);
+          const sp=(Math.log10(Math.max(...g2)/Math.min(...g2))).toFixed(1);
+          return lang==="en"?`IAU / GRAVITY 2019 / EHT 2022 / Planck 2018 · distances span ${sp} orders of magnitude`
+                            :`IAU / GRAVITY 2019 / EHT 2022 / Planck 2018 · 距离跨越 ${sp} 个数量级`;},
    f:o=>o.phys.frame==="sky"&&o.cat==="scope", k:o=>o.phys.dist_m,
    m:o=>`距离 ${dly(o)} · RA ${o.phys.ra}° / Dec ${o.phys.dec}°`},
   {t:{zh:"星座 · IAU 标准图案的亮星",en:"Constellations · bright stars of the IAU figures"},
@@ -1034,7 +1117,7 @@ function renderScale(){
  groups.forEach(g=>{
   const arr=D.filter(o=>visible(o)&&g.f(o)).sort((a,b)=>g.k(a)-g.k(b));
   if(!arr.length)return;
-  html+=`<div class="sc-group"><h3>${lang==="en"?g.t.en:g.t.zh}</h3><div class="src">${g.s}</div><div class="sc-axis">`;
+  html+=`<div class="sc-group"><h3>${lang==="en"?g.t.en:g.t.zh}</h3><div class="src">${typeof g.s==="function"?g.s():g.s}</div><div class="sc-axis">`;
   arr.forEach(o=>{
    const c=CATMAP[o.cat];
    const isCosmic=o.phys.frame==="sky"||o.phys.frame==="constellation";
@@ -1082,7 +1165,7 @@ function tlItem(o){
    ============================================================ */
 const veil=document.getElementById("veil"),gBig=document.getElementById("gBig"),gTitle=document.getElementById("gTitle"),gText=document.getElementById("gText"),gBtn=document.getElementById("gBtn");
 const steps=[
- ["🌌",()=>tx("guide1"),()=>tx("guide1t"),"g1"],
+ ["🌌",()=>tx("guide1"),()=>{const m=I18N.guide1t(D.length);return m[lang]??m.zh;},"g1"],
  ["🖐️",()=>tx("guide2"),()=>tx("guide2t"),"g2"],
  ["✦",()=>tx("guide3"),()=>tx("guide3t"),"g3"]
 ];

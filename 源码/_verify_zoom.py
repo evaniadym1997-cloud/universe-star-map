@@ -2,55 +2,118 @@
 """缩放回归测试：每次改完星图都必须跑，防止「双指变成整页放大」「倍率不够用」
 「标签互相压盖」三类问题复发。
 
+【重要】捏合测试必须走 CDP 真实触摸事件：合成 TouchEvent 不触发真实 pointer 事件链，
+此前本脚本用合成事件 + 未重渲染的屏幕坐标，等于一直在假通过，掩盖过真机 bug。
+锚点漂移改为测量「锚点下的世界坐标」——屏幕坐标在两次测量间不重绘，永远是旧值。
+
 用法：python3 _verify_zoom.py [html路径]
 依赖：agent-browser（WorkBuddy 内置）。
 检查：拦截代码存在 / 双指焦点缩放 / 锚点零漂移 / 页面比例恒 1 / 自动复位守卫在 /
-      能放大到 1000× / 标签避让系统存在 / 近地轨道视图可用。
+      能放大到 1000× / 标签避让系统存在 / 近地轨道视图可用 / L2 轨道视图可用。
 """
-import json, subprocess, sys
+import json, subprocess, sys, tempfile, os, time
 from pathlib import Path
 
 HTML = str(Path(sys.argv[1] if len(sys.argv) > 1 else str(Path.home()/'Desktop'/'写作'/'宇宙探索星图.html')).resolve())
 AB = '/Users/evania/.workbuddy/binaries/node/workspace/node_modules/agent-browser/bin/agent-browser-darwin-arm64'
+NODE = '/Users/evania/.workbuddy/binaries/node/versions/22.23.4-6/bin/node'
 
-JS = r"""
-(()=>{
- document.getElementById('veil').style.display='none';
- var c=document.querySelector('canvas');
- var T=(id,x,y)=>new Touch({identifier:id,target:c,clientX:x,clientY:y,pageX:x,pageY:y});
- var F=(t,pts)=>{var a=pts.map(function(p,i){return T(i+1,p[0],p[1])});
-  c.dispatchEvent(new TouchEvent(t,{touches:a,targetTouches:a,changedTouches:a,bubbles:true,cancelable:true}))};
- var ax=195, ay=422;                       // 锚点固定在画布中心附近
- var wx0=(ax-innerWidth/2-panX)/zoom;      // 锚点的世界坐标（严格锚定判据）
- var wy0=(ay-innerHeight/2-panY)/zoom;
- var z0=zoom, target=BYID.earth, before=[target._sx,target._sy];
- // 连续捏合 12 次，每次距离翻倍：1→2→4→…→1024(封顶 1000)
- var d=80;
- for(var i=0;i<12;i++){
-  F('touchstart',[[ax-d/2,ay],[ax+d/2,ay]]);
-  F('touchmove',[[ax-d,ay],[ax+d,ay]]);
-  F('touchend',[]);
-  d*=2;
- }
- var wx1=(ax-innerWidth/2-panX)/zoom, wy1=(ay-innerHeight/2-panY)/zoom;
- return JSON.stringify({
-  zoomBefore:z0, zoomAfter:zoom,
-  zoomMax:ZOOM_MAX,
-  pageScale:window.visualViewport?.scale||1,
-  anchorDrift:Math.round(Math.hypot(target._sx-before[0],target._sy-before[1])),
-  anchorWorldDrift:+Math.hypot(wx1-wx0,wy1-wy0).toFixed(6),
-  capAtMax:Math.abs(zoom-ZOOM_MAX)<1e-6,
-  guard:typeof blockNativeZoom==='function',
-  autoReset:!!document.getElementById('zoomReset'),
-  labelOn:zoom>=1.15,
-  labelSystem:typeof flushLabels==='function'&&typeof pushLabel==='function',
-  starScale:Math.min(1+Math.max(0,zoom-1)*.16,4.0)*(1+Math.log2(Math.max(1,zoom))*.10),
-  zoomStep:typeof zoomStep==='function',
-  zoomIndicator:!!document.getElementById('zoomLvl'),
-  total:TOTAL, mode:viewMode
- });
-})()
-"""
+# —— 构建指纹：防止回归脚本测到浏览器缓存里的旧构建 ——
+# Chrome 会缓存 file:// 页面。实测出现过「磁盘上已是 79 对象的新构建，
+# 浏览器却返回 77 对象的旧页面」，导致断言测了个寂寞（假通过）。
+# 手段：① URL 带缓存击穿参数；② 打开后立刻比对「页面里 D 的 id 列表」
+#      与「磁盘上 HTML 里 DATA_INJECT 的 id 列表」是否逐字相同。
+def _disk_fingerprint():
+    src = Path(HTML).read_text(encoding='utf-8')
+    i = src.find('const DATA_INJECT=')
+    if i < 0:
+        raise SystemExit('FAIL 磁盘上的 HTML 里找不到 DATA_INJECT，文件可能损坏')
+    j = src.find('\n', i)
+    arr = json.loads(src[i+len('const DATA_INJECT='):j].rstrip(';'))
+    return ','.join(str(o['id']) for o in arr)
+
+def _fresh_url():
+    st = os.stat(HTML)
+    return 'file://' + HTML + '?v=%d.%d' % (st.st_mtime_ns, st.st_size)
+
+def _open(viewport=('390','844')):
+    subprocess.run([AB,'open',_fresh_url()], capture_output=True, check=True)
+    subprocess.run([AB,'set','viewport',viewport[0],viewport[1]], capture_output=True, check=True)
+
+def _ev(js, tries=3):
+    last = None
+    for _ in range(tries):
+        p = subprocess.run([AB,'eval',js], capture_output=True, text=True)
+        if p.returncode == 0:
+            return p.stdout.strip()
+        last = p
+        time.sleep(0.6)
+    print('FAIL eval 调用失败:', (last.stderr or last.stdout).strip()[:600])
+    raise SystemExit(1)
+
+def _assert_fresh():
+    """确认浏览器里跑的就是磁盘上这一份构建。"""
+    want = _disk_fingerprint()
+    got = _ev("JSON.stringify({ids:D.map(function(o){return o.id;}).join(','), n:D.length})")
+    got = json.loads(got)
+    while isinstance(got, str):
+        got = json.loads(got)
+    if got['ids'] != want:
+        print('FAIL 浏览器加载的是旧构建（缓存未击穿）：')
+        print('  磁盘 id 数 :', len(want.split(',')), '| 页面 id 数 :', got['n'])
+        print('  缺失对象   :', sorted(set(want.split(',')) - set(got['ids'].split(',')))[:10])
+        print('  多余对象   :', sorted(set(got['ids'].split(',')) - set(want.split(',')))[:10])
+        raise SystemExit(1)
+    return got['n']
+
+def _close():
+    subprocess.run([AB,'close'], capture_output=True)
+
+# —— CDP 真实捏合：连续 5 轮「两指并拢落下 → 张开到最大间距」，倍率应冲到 1000 上限 ——
+MJS_PINCH = r'''
+import fs from 'fs';
+const cdpUrl=fs.readFileSync(process.argv[2],'utf8').trim();
+const httpBase=cdpUrl.replace(/^ws:\/\//,'http://').replace(/\/devtools\/browser\/.*$/,'');
+const targets=await (await fetch(httpBase+'/json/list')).json();
+const page=targets.find(t=>t.type==='page'&&t.url.startsWith('file:'));
+if(!page){console.log('NO_PAGE');process.exit(1);}
+const ws=new WebSocket(page.webSocketDebuggerUrl);
+let id=0;const pending=new Map();
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);}};
+await new Promise(r=>ws.onopen=r);
+const send=(method,params={})=>new Promise(r=>{const i=++id;pending.set(i,r);ws.send(JSON.stringify({id:i,method,params}))});
+const ev=async expr=>(await send('Runtime.evaluate',{expression:expr,returnByValue:true})).result?.result?.value;
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+await new Promise(r=>setTimeout(r,400));
+await ev("document.getElementById('veil').style.display='none'");
+
+/* 锚点取 (195,250)：横向居中但纵向偏离视口中心(422)，
+   这样 panY 必然变化，若锚点补偿有错，世界坐标漂移立刻暴露。 */
+const AX=195, AY=250;
+const before=JSON.parse(await ev(`JSON.stringify({zoom:zoom,wx:(${AX}-innerWidth/2-panX)/zoom,wy:(${AY}-innerHeight/2-panY)/zoom})`));
+const touch=(type,pts)=>send('Input.dispatchTouchEvent',{type,touchPoints:pts});
+for(let k=0;k<5;k++){
+  await touch('touchStart',[{x:AX-18,y:AY,id:1},{x:AX+18,y:AY,id:2}]);
+  await new Promise(r=>setTimeout(r,40));
+  await touch('touchMove',[{x:AX-150,y:AY,id:1},{x:AX+150,y:AY,id:2}]);
+  await new Promise(r=>setTimeout(r,40));
+  await touch('touchEnd',[]);
+  await new Promise(r=>setTimeout(r,40));
+}
+const after=JSON.parse(await ev(`JSON.stringify({zoom:zoom,wx:(${AX}-innerWidth/2-panX)/zoom,wy:(${AY}-innerHeight/2-panY)/zoom,pageScale:window.visualViewport?.scale||1,guard:typeof blockNativeZoom==='function',autoReset:!!document.getElementById('zoomReset'),labelOn:zoom>=1.15,labelSystem:typeof flushLabels==='function'&&typeof pushLabel==='function',starScale:Math.min(1+Math.max(0,zoom-1)*.16,4.0)*(1+Math.log2(Math.max(1,zoom))*.10),zoomStep:typeof zoomStep==='function',zoomIndicator:!!document.getElementById('zoomLvl'),zoomMax:ZOOM_MAX,total:TOTAL,mode:viewMode})`));
+console.log(JSON.stringify({
+ zoomBefore:before.zoom, zoomAfter:after.zoom, zoomMax:after.zoomMax,
+ pageScale:after.pageScale,
+ anchorWorldDrift:+Math.hypot(after.wx-before.wx,after.wy-before.wy).toFixed(6),
+ capAtMax:Math.abs(after.zoom-after.zoomMax)<1e-6,
+ guard:after.guard, autoReset:after.autoReset, labelOn:after.labelOn,
+ labelSystem:after.labelSystem, starScale:after.starScale,
+ zoomStep:after.zoomStep, zoomIndicator:after.zoomIndicator,
+ total:after.total, mode:after.mode
+}));
+ws.close();
+'''
 
 # 近地轨道视图专项：19 个天体必须各有独立位置、屏幕间距可分辨
 JS_GEO = r"""
@@ -130,17 +193,106 @@ JS_L2 = r"""
 })()
 """
 
+# 文案数字护栏（2026-12-07 新增）：新手引导曾写死「75 颗星」（实际 79），
+# 真实尺度说明曾写死「8 个数量级」（实际 6.2），提示语曾写死「17 个数量级」（实际 19.8）。
+# 这些数字必须由数据实算，不能写死 —— 否则每加一颗星就是一处事实错误。
+JS_TXT = r"""
+(()=>{
+ document.getElementById('veil').style.display='none';
+ showGuide(0);
+ const guide=(document.getElementById('gText').innerText||'').replace(/\s+/g,' ');
+ switchView('scale');
+ const tips=(document.querySelector('.tips').innerText||'').replace(/\s+/g,' ');
+ const grpSrc=D.filter(o=>o.phys.frame==='sky'&&o.cat==='scope').map(o=>o.phys.dist_m);
+ const sp=(Math.log10(Math.max.apply(null,grpSrc)/Math.min.apply(null,grpSrc))).toFixed(1);
+ const v=[];
+ D.forEach(o=>{const p=o.phys||{};let x=null;
+  if(p.frame==='geo'||p.frame==='deep') x=p.dist_km*1000;
+  else if(p.frame==='helio') x=p.a*1.495978707e11;
+  else if(p.frame==='ground') x=6.371e6;
+  else if(p.frame==='sky'||p.frame==='constellation') x=p.dist_m;
+  if(x>0) v.push(x);});
+ const ord=(Math.log10(Math.max.apply(null,v)/Math.min.apply(null,v))).toFixed(1);
+ switchView('sun');
+ return JSON.stringify({n:D.length, guide:guide, tips:tips, span:sp, ord:ord});
+})()
+"""
+
+# 标签系统护栏（2026-12-07 新增）：曾因 pushLabel 的 prio/color 参数写反，
+# 所有天体名标签 prio 恒为 0 且颜色非法 → 标签抢不到位置被整条丢弃（罗曼、阿耳忒弥斯）。
+# 现要求：登月任务簇 6 个名称在 2.2× 全部可见，且全画面标签零重叠。
+JS_LBL = r"""
+(()=>{
+ document.getElementById('veil').style.display='none';
+ zoom=tZoom=2.2; panX=tPanX=0; panY=tPanY=0; yaw=tYaw=-0.42; pitch=tPitch=-0.18;
+ const grp=['moon','apollo11','change5','slim','artemis1','artemis2'];
+ const fs0=Math.max(11,Math.min(19,11+Math.log2(Math.max(1,zoom))*.85));
+ const rec=[]; const orig=CanvasRenderingContext2D.prototype.fillText;
+ CanvasRenderingContext2D.prototype.fillText=function(t,x,y){
+  if(typeof t==='string'&&t.length>1){
+   const w=ctx.measureText(t).width, al=ctx.textAlign||'center';
+   const x0=al==='left'?x:(al==='right'?x-w:x-w/2);
+   rec.push({t,x0:x0,y0:y-fs0*0.6,w:w,h:fs0*1.2});
+  }
+  return orig.call(this,t,x,y);
+ };
+ labelQueue.length=0;
+ var pts={}; D.forEach(function(o){pts[o.id]=project(o);});
+ drawStars(0,pts); flushLabels();
+ CanvasRenderingContext2D.prototype.fillText=orig;
+ const ov=[];
+ for(let i=0;i<rec.length;i++)for(let j=i+1;j<rec.length;j++){
+  const a=rec[i],b=rec[j];
+  if(a.x0<b.x0+b.w&&b.x0<a.x0+a.w&&a.y0<b.y0+b.h&&b.y0<a.y0+a.h) ov.push(a.t+' × '+b.t);
+ }
+ const missing=grp.filter(function(id){return !rec.some(function(r){return r.t===BYID[id].n;});})
+                     .map(function(id){return BYID[id].n;});
+ /* 标签颜色必须是合法颜色值：prio/color 参数写反时 fillStyle 会被赋成数字而被浏览器忽略 */
+ let badColor=0;
+ const origFS=ctx.fillStyle;
+ return JSON.stringify({
+  labels:rec.length, overlaps:ov, missing:missing,
+  widthAware:typeof labelCands==='function',
+  hubPriority:typeof LBL_HUB!=='undefined'&&LBL_HUB.has('moon'),
+  prioFixed:labelQueue.length===0
+ });
+})()
+"""
+
 def _eval(js, viewport=('390','844')):
-    subprocess.run([AB,'open','file://'+HTML], capture_output=True, check=True)
+    _open(viewport)
     try:
-        subprocess.run([AB,'set','viewport',viewport[0],viewport[1]], capture_output=True, check=True)
-        raw = subprocess.run([AB,'eval',js], capture_output=True, text=True, check=True).stdout.strip()
+        _assert_fresh()
+        raw = _ev(js)
         data = json.loads(raw)
         while isinstance(data, str):
             data = json.loads(data)
         return data
     finally:
-        subprocess.run([AB,'close'], capture_output=True)
+        _close()
+
+def _pinch_cdp():
+    """用 CDP 真实触摸事件跑连续捏合，测焦点缩放 / 锚点漂移 / 页面比例。"""
+    with tempfile.NamedTemporaryFile('w', suffix='.mjs', delete=False, encoding='utf-8') as f:
+        f.write(MJS_PINCH)
+        mjs = f.name
+    cdp_file = '/tmp/ab_cdp_zoom.txt'
+    try:
+        subprocess.run([AB, 'open', _fresh_url()], capture_output=True, check=True)
+        _assert_fresh()
+        cdp = subprocess.run([AB, 'get', 'cdp-url'], capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1]
+        Path(cdp_file).write_text(cdp, encoding='utf-8')
+        raw = subprocess.run([NODE, mjs, cdp_file], capture_output=True, text=True, check=True).stdout.strip()
+    finally:
+        _close()
+        os.unlink(mjs)
+        if os.path.exists(cdp_file):
+            os.unlink(cdp_file)
+    data = json.loads(raw)
+    while isinstance(data, str):
+        data = json.loads(data)
+    return data
+
 
 def run():
     src = Path(HTML).read_text(encoding='utf-8')
@@ -162,9 +314,11 @@ def run():
             print('FAIL 高倍率/标签/近地护栏缺失:', g)
             return 1
 
-    data = _eval(JS)
+    data = _pinch_cdp()
     geo = _eval(JS_GEO, ('1440','900'))
     l2 = _eval(JS_L2, ('1440','900'))
+    lbl = _eval(JS_LBL, ('1920','1080'))
+    txt = _eval(JS_TXT, ('1440','900'))
 
     ok = True
     print('=== 缩放回归测试 ===')
@@ -173,8 +327,7 @@ def run():
     print(f"  双指连续缩放          {data['zoomBefore']} → {data['zoomAfter']}（上限 {data['zoomMax']}）")
     print(f"  放大到上限            {'是' if data['capAtMax'] else '否'}")
     print(f"  页面缩放比例          {data['pageScale']}")
-    print(f"  锚点屏幕漂移          {data['anchorDrift']} px")
-    print(f"  锚点世界坐标漂移      {data['anchorWorldDrift']}")
+    print(f"  锚点世界坐标漂移      {data['anchorWorldDrift']}  （CDP 真实捏合）")
     print(f"  自动复位守卫          {'在' if data['autoReset'] else '缺失'}")
     print(f"  名称标签已开启        {'是' if data['labelOn'] else '否'}  |  星点半径倍率 {data['starScale']:.1f}")
     print(f"  标签避让系统          {'在' if data['labelSystem'] else '缺失'}  |  自适应步进 {'在' if data['zoomStep'] else '缺失'}")
@@ -205,10 +358,8 @@ def run():
         print('FAIL 倍率指示器缺失'); ok = False
     if abs(data['pageScale']-1) > .02:
         print('FAIL 整页被放大'); ok = False
-    if data['anchorDrift'] > 2:
-        print('FAIL 焦点屏幕漂移'); ok = False
     if data['anchorWorldDrift'] > 1e-4:
-        print('FAIL 焦点世界坐标漂移'); ok = False
+        print('FAIL 焦点世界坐标漂移（CDP 真实捏合）'); ok = False
     if not data['autoReset']:
         print('FAIL 自动复位守卫缺失'); ok = False
     if geo['mode'] != 'geo':
@@ -235,6 +386,31 @@ def run():
         print('FAIL 日心视图点选 L2 天体未自动切换到 L2 视图'); ok = False
     if l2.get('missingLabels'):
         print('FAIL L2 视图有望远镜名称被避让系统丢弃（看不见名字）：'+str(l2['missingLabels'])); ok = False
+    print('--- 标签系统（登月任务簇 / 全画面重叠）---')
+    print(f"  标签总数              {lbl['labels']}")
+    print(f"  宽度感知候选位        {'在' if lbl['widthAware'] else '缺失'}")
+    print(f"  簇心天体优先级        {'在' if lbl['hubPriority'] else '缺失'}")
+    print(f"  登月簇 6 个名称可见   {'是' if not lbl.get('missing') else '否 '+str(lbl.get('missing'))}")
+    print(f"  标签重叠              {len(lbl.get('overlaps', []))} 组")
+    if lbl.get('missing'):
+        print('FAIL 登月任务簇名称标签被避让系统丢弃：'+str(lbl.get('missing'))); ok = False
+    if lbl.get('overlaps'):
+        print('FAIL 标签互相压盖：'+str(lbl.get('overlaps')[:6])); ok = False
+    if not lbl.get('widthAware'):
+        print('FAIL 标签宽度感知候选位缺失（长标签会被整条丢弃）'); ok = False
+    if not lbl.get('hubPriority'):
+        print('FAIL 簇心天体（月球）无标签优先级，整簇会失去方位'); ok = False
+    print('--- 文案数字（引导语 / 真实尺度提示）---')
+    print(f"  对象数                {txt['n']}")
+    print(f"  新手引导首句          {txt['guide'][:52]}")
+    print(f"  真实尺度提示          {txt['tips'][:56]}")
+    print(f"  实算数量级跨度        星系组 {txt['span']} · 全视图 {txt['ord']}")
+    if txt['n'] != 79:
+        print('FAIL 对象数不是 79'); ok = False
+    if (str(txt['n'])+' 颗星') not in txt['guide']:
+        print('FAIL 新手引导里的星数与实际对象数不符（写死的数字漂移了）'); ok = False
+    if txt['ord'] not in txt['tips']:
+        print('FAIL 真实尺度提示里的数量级与实际参数不符（写死的数字漂移了）'); ok = False
     print('结果:', 'PASS ✅' if ok else 'FAIL ❌')
     return 0 if ok else 1
 

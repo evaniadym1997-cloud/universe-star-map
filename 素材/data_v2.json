@@ -1378,6 +1378,62 @@
   "funEn": "Euclid and Roman attack the same question from opposite ends: Euclid measures cosmic expansion with enormous precision, Roman sweeps vast swaths of sky at enormous speed."
  },
  {
+  "id": "artemis1",
+  "n": "阿耳忒弥斯 1 号",
+  "en": "Artemis I",
+  "cat": "probe",
+  "by": "美国 NASA",
+  "yr": "2022",
+  "star": 1,
+  "d": "NASA「阿耳忒弥斯」计划的首次飞行测试。2022 年 11 月 16 日，猎户座飞船搭乘高 98 米的太空发射系统（SLS）火箭从肯尼迪航天中心 39B 发射台升空，进行 25.5 天的无人绕月试飞：飞船进入月球远距逆行轨道，最远距地球 45 万公里、位于月背之外 6.4 万公里处，最近掠过月面仅 129 公里；12 月 11 日以每小时 4 万公里的速度跳跃式再入大气层，在太平洋溅落。",
+  "f": [
+   "2022 年 11 月 16 日发射，SLS 高 98 米、推力约 3900 万牛，是当今推力最大的火箭",
+   "任务历时 25 天 10 小时 53 分，总航程 225 万公里",
+   "最远距地球 45 万公里，位于月背以远 6.4 万公里的远距逆行轨道",
+   "两次绕月飞行，最近掠过月面 129 公里",
+   "返回时速 4 万公里、舱外温度 2760 ℃，以跳跃式再入减速"
+  ],
+  "fun": "船上没有真人，只有一具胸口贴满传感器贴片的假人——它把真人要承受的每一次冲击，先替人试了一遍。",
+  "country": "us",
+  "year": 2022,
+  "dEn": "NASA's first Artemis flight test: an uncrewed 25.5-day lunar flyby that carried Orion 450,000 km from Earth and 64,000 km beyond the far side of the Moon.",
+  "fEn": [
+   "Launched 16 November 2022 on the 98-metre SLS rocket from launch pad 39B",
+   "Mission lasted 25 days, 10 hours and 53 minutes, covering 2.3 million km",
+   "Two lunar flybys, coming within 129 km of the lunar surface",
+   "Splashdown in the Pacific on 11 December 2022 at 40,000 km/h"
+  ],
+  "funEn": "There was no crew aboard - only a mannequin wired with thousands of sensors, rehearsing every jolt a real astronaut would feel."
+ },
+ {
+  "id": "artemis2",
+  "n": "阿耳忒弥斯 2 号",
+  "en": "Artemis II",
+  "cat": "probe",
+  "by": "美国 NASA · 加拿大 CSA",
+  "yr": "2026",
+  "star": 1,
+  "d": "阿耳忒弥斯计划首次载人飞行。2026 年 4 月 1 日 18 时 35 分（美东时间），四名航天员乘猎户座飞船由 SLS 火箭送入绕月轨道，近 10 天后于 4 月 10 日返回地球，在圣迭戈附近太平洋溅落。飞船最远飞到距地球 40.7 万公里处，打破了阿波罗 13 号保持 56 年的人类最远飞行纪录；最近掠过月面 6,543 公里。",
+  "f": [
+   "2026 年 4 月 1 日发射，4 月 10 日溅落，任务历时近 10 天",
+   "最远距地球 252,756 英里（约 40.7 万公里），刷新载人航天最远纪录",
+   "乘组：里德·怀斯曼、维克托·格洛夫、克里斯蒂娜·科克与加拿大航天局的杰里米·汉森",
+   "总航程 694,481 英里（约 111.7 万公里），最近掠过月面 4,067 英里（约 6,543 公里）",
+   "首次完成深空飞船与国际空间站乘组的直接通话"
+  ],
+  "fun": "四名航天员在返回舱里反复说起的只有同一个词：月亮——他们此生离它最近的一次，也还有 6,543 公里。",
+  "country": "us",
+  "year": 2026,
+  "dEn": "The first crewed flight of NASA's Artemis programme: four astronauts took Orion around the Moon in April 2026 and flew farther from Earth than any human has ever been.",
+  "fEn": [
+   "Launched 1 April 2026 and splashed down 10 April after a ten-day journey",
+   "Flew 406,663 km from Earth - a new human distance record, beating Apollo 13",
+   "Crew of Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen of the Canadian Space Agency",
+   "Passed 6,543 km above the lunar surface and made the first ship-to-ship call with the ISS"
+  ],
+  "funEn": "The crew kept coming back to the same word: Moon - the closest they ever came to it was still about four thousand kilometres away."
+ },
+ {
   "id": "hayabusa",
   "n": "隼鸟号",
   "en": "Hayabusa",

@@ -166,6 +166,10 @@ ORIGIN = {
  'roman':     ('美国 · NASA 戈达德航天飞行中心 GSFC（主承包）· JPL · STScI · IPAC；国际合作：ESA · JAXA · CNES · MPIA',
                'USA · NASA GSFC (lead) · JPL · STScI · IPAC; partners: ESA · JAXA · CNES · MPIA'),
  'euclid':    ('欧洲 · ESA 欧洲空间局（与欧几里得联盟共同建造与运营）', 'Europe · ESA (built and operated with the Euclid Consortium)'),
+ 'artemis1':  ('美国 · NASA 约翰逊航天中心 · 肯尼迪航天中心；主承包：洛克希德·马丁（猎户座飞船）· 诺斯罗普·格鲁曼（固体助推器）· Aerojet Rocketdyne（RS-25 主发动机）',
+               'USA · NASA Johnson Space Center · Kennedy Space Center; primes: Lockheed Martin (Orion) · Northrop Grumman (boosters) · Aerojet Rocketdyne (RS-25 engines)'),
+ 'artemis2':  ('美国 · NASA 约翰逊航天中心 · 肯尼迪航天中心；加拿大 CSA（乘员杰里米·汉森）；欧洲空间局 ESA（欧洲服务舱）',
+               'USA · NASA Johnson Space Center · Kennedy Space Center; Canada CSA (crew: Jeremy Hansen); ESA (European Service Module)'),
  'kepler':    ('美国 · NASA 开普勒计划', 'USA · NASA Kepler mission'),
  'fast':      ('中国 · 中国科学院国家天文台', 'China · National Astronomical Observatories, CAS'),
  'alma':      ('国际合作：欧洲 ESO · 美国 NRAO · 日本 NAOJ', 'International: ESO (Europe) · NRAO (USA) · NAOJ (Japan)'),
@@ -187,8 +191,8 @@ for o in out:
     zh, en = ORIGIN.get(o['id'], DEFAULT_ORIGIN)
     o['origin'] = {'zh': zh, 'en': en}
 
-assert len(out) == 60
-assert len({o['id'] for o in out}) == 60
+assert len(out) == 62
+assert len({o['id'] for o in out}) == 62
 assert len({o['id'] for o in src}) == len(src)
 
 p = ROOT/'data_v4.json'

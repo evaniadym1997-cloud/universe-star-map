@@ -14,7 +14,7 @@ for i in 'dfh1 beidou fengyun tiangong1 css change5 tianwen1 fast lamost'.split(
     COUNTRY[i] = 'cn'
 for i in 'sputnik glonass salyut1 mir'.split():
     COUNTRY[i] = 'ru'
-for i in 'gps starlink skylab voyager1 voyager2 pioneer10 curiosity perseverance newhorizons juno parker apollo11 kepler roman'.split():
+for i in 'gps starlink skylab voyager1 voyager2 pioneer10 curiosity perseverance newhorizons juno parker apollo11 kepler roman artemis1 artemis2'.split():
     COUNTRY[i] = 'us'
 for i in 'galileo rosetta gaia euclid'.split():
     COUNTRY[i] = 'eu'
@@ -191,6 +191,13 @@ EN = {
 'euclid':("ESA's dark-universe surveyor, which is building a three-dimensional map of the cosmos out to 10 billion years of its history.",
  ["Launched on a Falcon 9 in July 2023 and halo-orbiting L2 since August","1.2-metre Korsch telescope with a 600-megapixel visible imager","Will survey 15,000 square degrees — about a third of the whole sky"],
  "Euclid and Roman attack the same question from opposite ends: Euclid measures cosmic expansion with enormous precision, Roman sweeps vast swaths of sky at enormous speed."),
+# ---- 新增阿耳忒弥斯计划 ----
+'artemis1':("NASA's first Artemis flight test: an uncrewed 25.5-day lunar flyby that carried Orion 450,000 km from Earth and 64,000 km beyond the far side of the Moon.",
+ ["Launched 16 November 2022 on the 98-metre SLS rocket from launch pad 39B","Mission lasted 25 days, 10 hours and 53 minutes, covering 2.3 million km","Two lunar flybys, coming within 129 km of the lunar surface","Splashdown in the Pacific on 11 December 2022 at 40,000 km/h"],
+ "There was no crew aboard - only a mannequin wired with thousands of sensors, rehearsing every jolt a real astronaut would feel."),
+'artemis2':("The first crewed flight of NASA's Artemis programme: four astronauts took Orion around the Moon in April 2026 and flew farther from Earth than any human has ever been.",
+ ["Launched 1 April 2026 and splashed down 10 April after a ten-day journey","Flew 406,663 km from Earth - a new human distance record, beating Apollo 13","Crew of Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen of the Canadian Space Agency","Passed 6,543 km above the lunar surface and made the first ship-to-ship call with the ISS"],
+ "The crew kept coming back to the same word: Moon - the closest they ever came to it was still about four thousand kilometres away."),
 # ---- 新增日本 ----
 'hayabusa':("JAXA's pioneering mission that brought the first asteroid samples back to Earth from Itokawa.",
  ["Launched in 2003 and returned in 2010","First sample return from an asteroid","Survived engine trouble and a lost communications link"],
@@ -223,6 +230,14 @@ NEW = [
       d="欧洲空间局的暗宇宙探测器，2023 年 7 月 1 日由猎鹰 9 号发射升空，一个月后抵达日地 L2 点并进入晕轨道。它用 1.2 米口径的 Korsch 望远镜与 6 亿像素的可见光相机，测绘 1.5 万平方度天区（约占全天三分之一），建成宇宙的三维地图，用以追踪暗能量如何推动宇宙加速膨胀。",
       f=["2023 年 7 月 1 日发射，8 月抵达 L2 点","1.2 米 Korsch 望远镜 + 6 亿像素可见光相机","规划巡天 1.5 万平方度，约占全天三分之一","在轨质量 2 吨，任务寿命至少 6 年"],
       fun="罗曼与欧几里得是一对搭档：一个以大视场快速扫描全天空，一个以极高灵敏度精修同一片宇宙——共同测量那个正在加速膨胀的宇宙。"),
+ dict(id="artemis1",n="阿耳忒弥斯 1 号",en="Artemis I",cat="probe",by="美国 NASA",yr="2022",star=1,
+      d="NASA「阿耳忒弥斯」计划的首次飞行测试。2022 年 11 月 16 日，猎户座飞船搭乘高 98 米的太空发射系统（SLS）火箭从肯尼迪航天中心 39B 发射台升空，进行 25.5 天的无人绕月试飞：飞船进入月球远距逆行轨道，最远距地球 45 万公里、位于月背之外 6.4 万公里处，最近掠过月面仅 129 公里；12 月 11 日以每小时 4 万公里的速度跳跃式再入大气层，在太平洋溅落。",
+      f=["2022 年 11 月 16 日发射，SLS 高 98 米、推力约 3900 万牛，是当今推力最大的火箭","任务历时 25 天 10 小时 53 分，总航程 225 万公里","最远距地球 45 万公里，位于月背以远 6.4 万公里的远距逆行轨道","两次绕月飞行，最近掠过月面 129 公里","返回时速 4 万公里、舱外温度 2760 ℃，以跳跃式再入减速"],
+      fun="船上没有真人，只有一具胸口贴满传感器贴片的假人——它把真人要承受的每一次冲击，先替人试了一遍。"),
+ dict(id="artemis2",n="阿耳忒弥斯 2 号",en="Artemis II",cat="probe",by="美国 NASA · 加拿大 CSA",yr="2026",star=1,
+      d="阿耳忒弥斯计划首次载人飞行。2026 年 4 月 1 日 18 时 35 分（美东时间），四名航天员乘猎户座飞船由 SLS 火箭送入绕月轨道，近 10 天后于 4 月 10 日返回地球，在圣迭戈附近太平洋溅落。飞船最远飞到距地球 40.7 万公里处，打破了阿波罗 13 号保持 56 年的人类最远飞行纪录；最近掠过月面 6,543 公里。",
+      f=["2026 年 4 月 1 日发射，4 月 10 日溅落，任务历时近 10 天","最远距地球 252,756 英里（约 40.7 万公里），刷新载人航天最远纪录","乘组：里德·怀斯曼、维克托·格洛夫、克里斯蒂娜·科克与加拿大航天局的杰里米·汉森","总航程 694,481 英里（约 111.7 万公里），最近掠过月面 4,067 英里（约 6,543 公里）","首次完成深空飞船与国际空间站乘组的直接通话"],
+      fun="四名航天员在返回舱里反复说起的只有同一个词：月亮——他们此生离它最近的一次，也还有 6,543 公里。"),
  dict(id="hayabusa",n="隼鸟号",en="Hayabusa",cat="probe",by="日本 JAXA",yr="2003",star=1,
       d="日本宇宙航空研究开发机构的开创性任务，首次把小行星样本带回地球。",
       f=["2003 年发射，2010 年返回","人类首次从小行星取回样本","历经引擎故障与通信中断仍完成使命"],
@@ -251,7 +266,7 @@ for o in all_objs:
     o['dEn'], o['fEn'], o['funEn'] = dEn, fEn, funEn
 
 # 时间轴：自然天体 year=0（单列"远古/自然"），人造物按年份
-assert len(all_objs) == 59, len(all_objs)
+assert len(all_objs) == 61, len(all_objs)
 assert all(o['id'] in EN for o in all_objs), [o['id'] for o in all_objs if o['id'] not in EN]
 json.dump(all_objs, open(ROOT/'data_v2.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)
 from collections import Counter

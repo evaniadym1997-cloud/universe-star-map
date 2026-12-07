@@ -40,6 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .btn{height:40px;min-width:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12.5px;font-family:var(--font);cursor:pointer;backdrop-filter:blur(10px);transition:.18s;white-space:nowrap}
 .btn:hover{border-color:var(--mint);background:rgba(110,231,200,.12)}
 .btn:active{transform:scale(.96)}
+#wheelModeVal{color:var(--mint);font-weight:700;margin-left:1px}
 .btn.mint{background:var(--mint);color:#05231C;border-color:var(--mint);font-weight:700}
 .btn.mint:hover{background:#8AF0D6}
 .btn.active{background:rgba(110,231,200,.2);border-color:var(--mint);color:var(--mint)}
@@ -277,6 +278,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div class="bottom">
       <button class="btn" id="zoomOut">− <span data-i18n="zoomOut">缩小</span></button>
       <button class="btn" id="zoomIn">+ <span data-i18n="zoomIn">放大</span></button>
+      <button class="btn" id="wheelMode" title="滚轮模式"><span data-i18n="wheelMode">滚轮</span> <b id="wheelModeVal">平移</b></button>
       <button class="btn" id="prev">◀ <span data-i18n="prev">上一颗</span></button>
       <button class="btn" id="nextLit"><span data-i18n="nextLit">下一颗未点亮</span> ▶</button>
     </div>

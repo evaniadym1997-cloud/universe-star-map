@@ -9,12 +9,54 @@
 
 用法：python3 _verify_pan.py [html路径]
 """
-import json, subprocess, sys, tempfile, os
+import json, subprocess, sys, tempfile, os, time
 from pathlib import Path
 
 HTML = str(Path(sys.argv[1] if len(sys.argv) > 1 else str(Path.home()/'Desktop'/'写作'/'宇宙探索星图.html')).resolve())
 AB = '/Users/evania/.workbuddy/binaries/node/workspace/node_modules/agent-browser/bin/agent-browser-darwin-arm64'
 NODE = '/Users/evania/.workbuddy/binaries/node/versions/22.23.4-6/bin/node'
+
+# —— 构建指纹：防止回归脚本测到浏览器缓存里的旧构建 ——
+# Chrome 会缓存 file:// 页面，实测出现过「磁盘上是 79 对象新构建、浏览器返回 77 对象旧页面」
+# 的情况，断言等于没测。手段：URL 带缓存击穿参数 + 打开后逐字比对 D 的 id 列表。
+def _disk_fingerprint():
+    src = Path(HTML).read_text(encoding='utf-8')
+    i = src.find('const DATA_INJECT=')
+    if i < 0:
+        raise SystemExit('FAIL 磁盘上的 HTML 里找不到 DATA_INJECT，文件可能损坏')
+    j = src.find('\n', i)
+    arr = json.loads(src[i+len('const DATA_INJECT='):j].rstrip(';'))
+    return ','.join(str(o['id']) for o in arr)
+
+def _fresh_url():
+    st = os.stat(HTML)
+    return 'file://' + HTML + '?v=%d.%d' % (st.st_mtime_ns, st.st_size)
+
+def _assert_fresh(tries=8):
+    want = _disk_fingerprint()
+    last = ''
+    for _ in range(tries):
+        p = subprocess.run([AB, 'eval',
+                            "JSON.stringify({ids:D.map(function(o){return o.id;}).join(','), n:D.length})"],
+                           capture_output=True, text=True)
+        last = (p.stdout or '').strip()
+        if p.returncode == 0 and last:
+            try:
+                got = json.loads(last)
+                while isinstance(got, str):
+                    got = json.loads(got)
+            except Exception:
+                got = None
+            if isinstance(got, dict):
+                if got.get('ids') == want:
+                    return
+                print('FAIL 浏览器加载的是旧构建（缓存未击穿）')
+                print('  磁盘对象数:', len(want.split(',')), '| 页面对象数:', got.get('n'))
+                print('  缺失对象:', sorted(set(want.split(',')) - set(got.get('ids', '').split(',')))[:10])
+                raise SystemExit(1)
+        time.sleep(0.5)
+    print('FAIL 构建指纹校验失败（页面未就绪或 D 未定义）:', last[:300])
+    raise SystemExit(1)
 
 MJS = r'''
 import fs from 'fs';
@@ -103,7 +145,8 @@ def run():
         mjs = f.name
     cdp_file = '/tmp/ab_cdp_pan.txt'
     try:
-        subprocess.run([AB, 'open', 'file://' + HTML], capture_output=True, check=True)
+        subprocess.run([AB, 'open', _fresh_url()], capture_output=True, check=True)
+        _assert_fresh()
         cdp = subprocess.run([AB, 'get', 'cdp-url'], capture_output=True, text=True, check=True).stdout.strip().split('\n')[-1]
         Path(cdp_file).write_text(cdp, encoding='utf-8')
         raw = subprocess.run([NODE, mjs, cdp_file], capture_output=True, text=True, check=True).stdout.strip()

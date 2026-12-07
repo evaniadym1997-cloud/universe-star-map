@@ -19,7 +19,7 @@ out = out.replace('/*__PROTECT__*/', protect)
 # 自检
 assert out.count('E.D.STUDIO') >= 2, 'watermark missing'
 assert 'Produced by E.D.STUDIO' in out
-assert len(data) == 77, 'expected 77 objects (60 v4 incl. sun + 8 extra-solar + 9 constellations)'
+assert len(data) == 79, 'expected 79 objects (62 v4 incl. sun + 8 extra-solar + 9 constellations)'
 assert data[0]['id'] == 'sun' and data[0]['helio']['hr'] == 0
 assert sum(1 for o in data if o['cat']=='constellation') == 9
 assert sum(1 for o in data if o['phys']['frame']=='sky') == 8
@@ -82,6 +82,23 @@ assert len(_r['f']) >= 4, 'Roman facts too few'
 # 盖亚已于 2025-03 退役，状态不得再写 active
 _g=next(o for o in data if o['id']=='gaia')
 assert _g['phys']['status'] != 'active', 'Gaia retired in 2025-03, status must not be active'
+# 阿耳忒弥斯：Artemis I（2022 无人绕月试飞）与 Artemis II（2026 载人绕月）必须在场，
+# 都属登月任务坐标系且落点互不重叠（与阿波罗 11 号 / 嫦娥五号 / SLIM 错开）。
+_A={o['id']:o for o in data}
+for _k in ('artemis1','artemis2'):
+    assert _k in _A, 'Artemis missing: '+_k
+    assert _A[_k]['phys']['frame']=='deep', 'Artemis must sit in the lunar-mission frame'
+    assert _A[_k]['phys']['site']['body']=='moon', 'Artemis site must be on the Moon'
+    assert len(_A[_k]['f']) >= 4, 'Artemis facts too few: '+_k
+    assert _A[_k]['dEn'] and _A[_k]['fEn'] and _A[_k]['funEn'], 'Artemis English content missing: '+_k
+    assert 'NASA' in _A[_k]['origin']['zh'], 'Artemis origin/agency missing: '+_k
+assert _A['artemis1']['yr']=='2022' and _A['artemis2']['yr']=='2026', 'Artemis years wrong'
+assert _A['artemis2']['country']=='us' and _A['artemis1']['country']=='us', 'Artemis country wrong'
+# Artemis II 必须写明 2026-04 载人绕月与载人最远纪录
+assert '40.7' in _A['artemis2']['d'] or '252,756' in ''.join(_A['artemis2']['f']), \
+    'Artemis II must carry the human distance record'
+# 月球网关已于 2026-03-24 被 NASA 取消，绝不能当成在轨空间站收录
+assert 'gateway' not in _A, 'Gateway was cancelled by NASA in 2026-03; must not be listed as an orbiting station'
 # 宇宙尺度保序：可观测宇宙边界必须比银心远，银心比比邻星远
 hr={o['id']:o['helio']['hr'] for o in data}
 assert hr['proxima'] < hr['galactic_center'] < hr['andromeda'] < hr['observable_edge']
@@ -104,6 +121,13 @@ assert 'Math.min(W,H)*.10' in out, 'sun glow cap missing at high zoom'
 for guard in ['function pushLabel','function flushLabels','function rectsOverlap',
               'labelQueue','LBL_CANDS','flushLabels()']:
     assert guard in out, 'label guard missing: '+guard
+# 标签系统加固（2026-12-07）：pushLabel 的 prio/color 曾写反 → 标签 prio 恒为 0、颜色非法，
+# 天体名被整条丢弃（罗曼、阿耳忒弥斯）。必须保证参数顺序正确 + 宽度感知候选位 + 簇心优先。
+for guard in ['function labelCands','const LBL_HUB=new Set','LBL_HUB.has(o.id)',
+              'const prio=selected===o.id?3:','pushLabel(nm,p.x,p.y-R0-6-off,prio,col)']:
+    assert guard in out, 'label upgrade guard missing: '+guard
+assert 'pushLabel(nm,p.x,p.y-R0-6-off,0,(selected===o.id?2:' not in out, \
+    'pushLabel prio/color arguments are swapped again (labels would be dropped)'
 # 星点/光晕护栏：高倍率下星点要能变大，光晕必须封顶防止互相压盖
 assert 'Math.min(1+Math.max(0,zoom-1)*.16,4.0)' in out, 'star radius zoom scaling missing'
 assert 'Math.min(R0*(o.star?3.0:2.2),Math.min(W,H)*.16)' in out, 'halo cap missing'
@@ -119,7 +143,46 @@ for guard in ['const activePointers=new Set()','let pinching=false','function mu
               'id="pad"','id="padToggle"','data-pad="u"','data-pad="d"',
               'pad.classList.toggle("on")','clearTimeout(hold);clearInterval(repeat)']:
     assert guard in out, 'pan guard missing: '+guard
-print('zoom guard: OK  |  zoom bounds: 0.2–1000  OK  |  label avoidance OK  |  long-press pan guard OK  |  cosmos scale OK')
+# —— 手势分流护栏（2026-12-07 新增）——
+# 旧问题复发：触控板双指滑动被当成缩放（横向滑动 deltaY=0 一路放大到 33 倍），
+# 「双指放大缩小 + 左右上下移动」全部失灵。必须保证滚轮通道有 ctrl/普通两条明确分流。
+for guard in ['let wheelMode=','function applyWheelMode()','cosmos_wheel_mode',
+              'if(e.ctrlKey||e.metaKey)','wheelMode==="pan"','id="wheelMode"','id="wheelModeVal"',
+              'wheelPan','wheelZoom','panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;']:
+    assert guard in out, 'gesture split guard missing: '+guard
+# 浏览器接管手势时会发 pointercancel；若不复位 pinch 状态，
+# multiTouch() 永远为 true，单指旋转/长按平移/双指捏合会全部失灵。
+assert 'if(pinching||!activePointers.size){ pinching=false; pinchD=0; pinchMid=null; }' in out, \
+    'pointercancel must reset pinch state'
+assert 'pinchD=0;pinchMid=null;pinching=false;' in out, 'endPinch must reset pinch state'
+# 浏览器合并事件可能漏掉 touchstart，pinchD=0 会让捏合完全无响应 → 浏览器接管 → 整页放大。
+# 必须有自愈分支。
+assert 'if(!pinchD){' in out, 'pinch self-heal missing (pinchD==0)'
+assert 'pinching=true; clearHold(); if(panMode)exitPanMode();' in out, 'pinch self-heal must reset pan state'
+# —— 回归脚本自身的护栏：构建指纹 ——
+# Chrome 会缓存 file:// 页面。实测出现过「磁盘上已是 79 对象的新构建，
+# 浏览器却返回 77 对象的旧页面」，回归脚本于是在测一个旧版本 —— 断言等于没测。
+# 三个回归脚本都必须带缓存击穿 URL + 打开后逐字比对 D 的 id 列表。
+for _vf in ('_verify_zoom.py','_verify_pan.py','_verify_gesture.py'):
+    _vp = ROOT/_vf
+    assert _vp.exists(), 'missing regression script: '+_vf
+    _vs = _vp.read_text(encoding='utf-8')
+    for _g in ('_fresh_url','_assert_fresh','_disk_fingerprint'):
+        assert _g in _vs, _vf+' 缺少构建指纹护栏 '+_g+'（回归可能测到浏览器缓存的旧构建）'
+    assert '?v=' in _vs, _vf+' 缺少缓存击穿参数'
+# —— 文案里的数字护栏：硬编码的计数/数量级会随数据漂移 ——
+# 新手引导曾写死「75 颗星」（实际 79），真实尺度说明曾写死「8 个数量级」（实际 6.2），
+# 提示语曾写死「17 个数量级」（实际 19.8）。这些数字必须由数据实算。
+assert '这里藏着 <b>${n} 颗星</b>' in out, 'guide1t count must be computed from data'
+assert '75 颗星' not in out, 'stale hardcoded star count in guide text'
+assert 'I18N.guide1t(D.length)' in out, 'guide1t must be called with the live object count'
+assert '距离跨越 ${sp} 个数量级' in out, 'true-scale group span must be computed from data'
+assert '距离跨越 8 个数量级' not in out, 'stale hardcoded order-of-magnitude claim'
+assert 'function scaleOrders' in out and '{ORD}' in out, 'tips order-of-magnitude must be computed'
+assert '约 17 个数量级' not in out, 'stale hardcoded order-of-magnitude in tips'
+print('zoom guard: OK  |  zoom bounds: 0.2–1000  OK  |  label avoidance OK  |  long-press pan guard OK'
+      '  |  gesture split guard OK  |  cosmos scale OK  |  build-fingerprint guard OK'
+      '  |  dynamic-count guard OK')
 
 p = ROOT/'index_v2.html'
 p.write_text(out, encoding='utf-8')
