@@ -150,7 +150,7 @@ cn_milestones = {
     'sub': {'zh': '1956 → 2026 · 逐条附权威出处',
             'en': '1956 → 2026 · each entry sourced'},
     'items': [
-        {'y': m['y'], 't': m['t'], 'te': m['te'], 'd': m['d'],
+        {'y': m['y'], 'date': m.get('date', ''), 't': m['t'], 'te': m['te'], 'd': m['d'],
          'de': m['de'], 's': m['s']} for m in MILEST
     ],
 }

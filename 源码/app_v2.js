@@ -1281,9 +1281,13 @@ function renderTimeline(){
  /* —— 中国航天成就年表（独立权威年表，逐条附出处）—— */
  if(CN_MILESTONES&&(countryFilter==="all"||countryFilter==="cn")){
   const ms=CN_MILESTONES.items;
-  html+=`<div class="tl-group tl-cn"><div class="tl-year">${lang==="en"?"China":"中国"}<small>${lang==="en"?"SPACE MILESTONES":"航天成就年表"}</small></div><div class="tl-dot" style="background:#FF8E8E;box-shadow:0 0 14px #FF8E8E"></div><div class="tl-items tl-ms">`;
+  const mtitle=lang==="en"?CN_MILESTONES.title.en:CN_MILESTONES.title.zh;
+  const msub=lang==="en"?CN_MILESTONES.sub.en:CN_MILESTONES.sub.zh;
+  html+=`<div class="tl-group tl-cn"><div class="tl-year">${lang==="en"?"China":"中国"}<small>${lang==="en"?"MILESTONES":"成就年表"}</small></div><div class="tl-dot" style="background:#FF8E8E;box-shadow:0 0 14px #FF8E8E"></div><div class="tl-items tl-ms">`;
+  html+=`<div class="tl-mshead"><b>${mtitle}</b><span>${msub}</span></div>`;
   ms.forEach(m=>{
-   html+=`<div class="tl-msitem" data-y="${m.y}"><div class="t"><i style="background:#FF8E8E"></i>${m.y} · ${lang==="en"?m.te:m.t}</div><div class="d">${lang==="en"?m.de:m.d}</div><div class="s">${lang==="en"?"SOURCE":"出处"}：${m.s}</div></div>`;
+   const dt=m.date?`<em>${m.date}</em>`:"";
+   html+=`<div class="tl-msitem" data-y="${m.y}"><div class="t"><i style="background:#FF8E8E"></i>${m.y}${dt} · ${lang==="en"?m.te:m.t}</div><div class="d">${lang==="en"?m.de:m.d}</div><div class="s">${lang==="en"?"SOURCE":"出处"}：${m.s}</div></div>`;
   });
   html+="</div></div>";
  }

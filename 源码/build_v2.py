@@ -1,9 +1,25 @@
 # -*- coding: utf-8 -*-
-"""构建 v2 单文件：模板 + 数据 + 应用 JS + E.D.STUDIO 保护"""
-import json, re
+"""构建 v2 单文件：模板 + 数据 + 应用 JS + E.D.STUDIO 保护
+
+【重要】构建前必须重跑整条数据流水线。
+否则 data_v*.json 里残留的旧数据会绕过数据层的断言直接进入构建——
+曾出现「把航天员人数从 31 改成 30，构建仍通过」的假象：
+断言写在 data_cn.py / data_v6.py 里，但构建读的是上一步生成的产物文件。
+"""
+import json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+
+# ---------- 先重跑数据流水线（数据层断言在此生效）----------
+for _stage in ('data_v2.py', 'data_v3.py', 'data_v4.py', 'data_v5.py', 'data_cn.py', 'data_v6.py'):
+    _r = subprocess.run([sys.executable, str(ROOT/_stage)], cwd=str(ROOT),
+                        capture_output=True, text=True)
+    if _r.returncode != 0:
+        print('FAIL 数据层 %s 构建失败：' % _stage)
+        print((_r.stderr or _r.stdout)[-1200:])
+        raise SystemExit(1)
+
 tpl = (ROOT/'template_v2.html').read_text(encoding='utf-8')
 _v6 = json.load(open(ROOT/'data_v6.json', encoding='utf-8'))
 # v6：主数据 + 中国航天员档案 + 中国航天成就年表
@@ -145,6 +161,12 @@ _msy={m['y']:(m['t']+' '+m['d']) for m in _MS}
 for _y,_kw in [(1970,'东方红一号'),(2003,'神舟五号'),(2011,'交会对接'),(2019,'嫦娥四号'),
                (2020,'嫦娥五号'),(2021,'空间站'),(2024,'嫦娥六号'),(2025,'应急发射'),(2026,'神舟二十四号')]:
     assert any(_kw in t for t in _msy.values()), 'missing milestone '+str(_y)+' '+_kw
+# 每条年表必须带日期（1958 建场为「年初」，允许留空但要显式为空串）
+for _m in _MS:
+    assert 'date' in _m, 'milestone '+str(_m['y'])+' missing date field'
+# 年表首尾锚点
+assert _MS[0]['y']==1956 and _MS[0]['t'].startswith('国防部第五研究院'), 'first milestone must be 1956 第五研究院'
+assert _MS[-1]['y']==2026 and '神舟二十四号' in _MS[-1]['d'], 'last milestone must be 2026 神舟二十四号'
 # 前端护栏：crew 独立坐标系 / 独立视图 / 时间轴分组
 for _g in ['function drawCrewScene','function drawCrewHub','CREW_BATCH_COLOR',
            'viewMode==="crew"&&o.phys&&o.phys.frame==="crew"',
