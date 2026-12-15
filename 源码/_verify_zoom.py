@@ -199,6 +199,53 @@ JS_L2 = r"""
 # 文案数字护栏（2026-12-07 新增）：新手引导曾写死「75 颗星」（实际 79），
 # 真实尺度说明曾写死「8 个数量级」（实际 6.2），提示语曾写死「17 个数量级」（实际 19.8）。
 # 这些数字必须由数据实算，不能写死 —— 否则每加一颗星就是一处事实错误。
+JS_GUARD = r"""
+(()=>{
+ document.getElementById('veil').style.display='none';
+ const out={};
+ const b=document.getElementById('zoomReset');
+ out.btnExists=!!b;
+ out.btnTitle=b?(b.title||''):'';
+ /* ★ 2026-12-15：整页放大守卫的检测盲区（老毛病反复复发的真正原因）
+    旧实现只查 visualViewport.scale；宿主用 CSS zoom 放大时完全不触发，
+    复位按钮不显示 → 用户被困在放大状态里出不来。
+    现注入 html.style.zoom 模拟「宿主强制整页放大」，断言守卫能检测并自动复位。 */
+ const z0=getComputedStyle(document.documentElement).zoom;
+ document.documentElement.style.zoom='2.5';
+ out.zoomInjected=getComputedStyle(document.documentElement).zoom;
+ return new Promise(res=>setTimeout(()=>{
+   out.zoomAfter=getComputedStyle(document.documentElement).zoom;
+   out.recovered=(Math.abs(parseFloat(out.zoomAfter||1)-1)<0.02);
+   out.z0=z0;
+   res(JSON.stringify(out));
+ },700));
+})()
+"""
+
+JS_CONST = r"""
+(()=>{
+ document.getElementById('veil').style.display='none';
+ /* 统计「亮星圆圈」与「IAU 连线」的绘制次数：
+    太阳系视图应只有淡点（无圆圈、无连线），天球视图才画完整图案。 */
+ function count(view){
+   let rings=0, lines=0;
+   const oa=ctx.arc, os=ctx.stroke;
+   ctx.arc=function(x,y,r,a1,a2){ if(Math.abs(r-6.5)<0.4) rings++; return oa.call(this,x,y,r,a1,a2); };
+   ctx.stroke=function(){ lines++; return os.call(this); };
+   const t0=viewMode; switchView(view);
+   zoom=tZoom=1; panX=tPanX=0; panY=tPanY=0; yaw=tYaw=-0.38; pitch=tPitch=-1.12;
+   drawBG(0); drawConstellations(0);
+   ctx.arc=oa; ctx.stroke=os;
+   switchView(t0);
+   return {rings:rings, lines:lines};
+ }
+ const out={};
+ out.sun=count('sun');
+ out.sky=count('sky');
+ return JSON.stringify(out);
+})()
+"""
+
 JS_TXT = r"""
 (()=>{
  document.getElementById('veil').style.display='none';
@@ -322,6 +369,8 @@ def run():
     l2 = _eval(JS_L2, ('1440','900'))
     lbl = _eval(JS_LBL, ('1920','1080'))
     txt = _eval(JS_TXT, ('1440','900'))
+    guard = _eval(JS_GUARD, ('1440','900'))
+    consts = _eval(JS_CONST, ('1440','900'))
 
     ok = True
     print('=== 缩放回归测试 ===')
@@ -420,6 +469,23 @@ def run():
         print('FAIL 新手引导里的星数与实际对象数不符（写死的数字漂移了）'); ok = False
     if txt['ord'] not in txt['tips']:
         print('FAIL 真实尺度提示里的数量级与实际参数不符（写死的数字漂移了）'); ok = False
+    # —— 2026-12-15 新增：整页放大守卫 + 星座只在���球视图绘制 ——
+    if not guard.get('btnExists'):
+        print('FAIL 缺少整页放大复位按钮'); ok = False
+    if not guard.get('recovered'):
+        print('FAIL 宿主用 CSS zoom 整页放大时守卫未能自动复位（zoom=%s）'
+              % guard.get('zoomAfter')); ok = False
+    else:
+        print('  ✓ 整页放大守卫可检测并自动复位（zoom %s → %s）'
+              % (guard.get('zoomInjected'), guard.get('zoomAfter')))
+    if consts.get('sun', {}).get('rings', 0) > 0:
+        print('FAIL 太阳系视图仍绘制 %d 个星座亮星圆圈（画面中央糊成一团）'
+              % consts['sun']['rings']); ok = False
+    elif consts.get('sky', {}).get('rings', 0) <= 0:
+        print('FAIL 天球视图应绘制星座亮星圆圈，但一个都没有'); ok = False
+    else:
+        print('  ✓ 星座图案只在天球视图绘制（太阳系 %d 圆圈 / 天球 %d 圆圈）'
+              % (consts['sun']['rings'], consts['sky']['rings']))
     print('结果:', 'PASS ✅' if ok else 'FAIL ❌')
     return 0 if ok else 1
 

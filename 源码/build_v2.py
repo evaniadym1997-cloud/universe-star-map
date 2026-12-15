@@ -310,6 +310,32 @@ assert '距离跨越 ${sp} 个数量级' in out, 'true-scale group span must be 
 assert '距离跨越 8 个数量级' not in out, 'stale hardcoded order-of-magnitude claim'
 assert 'function scaleOrders' in out and '{ORD}' in out, 'tips order-of-magnitude must be computed'
 assert '约 17 个数量级' not in out, 'stale hardcoded order-of-magnitude in tips'
+# —— 2026-12-15 新增护栏：整页放大守卫的检测盲区 + 星座只在天球视图 ——
+# 老毛病复发 ⑦：整页放大守卫只查 visualViewport.scale，
+#   宿主用 CSS zoom / transform 放大时完全不触发 → 复位按钮不显示，
+#   用户被困在放大状态里出不来（这才是「双指放大变成整页放大」反复复发的真正原因）。
+#   三路检测信号 + 复位按钮必须放在不被 HUD 遮挡处（原来在底部居中，被 HUD 压住）。
+for _g in ['const isAbnormal=','_zoomOf(document.documentElement)','_layoutZoomed',
+           'left:14px;top:50%','btn.textContent="↺"']:
+    assert _g in out, 'page-zoom guard missing: '+_g
+assert 'Math.abs(s-1)>.02' in out, 'visualViewport scale check missing'
+# 老毛病复发 ⑧：星座图案（45 颗亮星圆圈 + 38 条 IAU 连线）画进太阳系视图，
+#   屏幕包围盒完全包住行星 → 画面中央糊成一团（与 crew 视图混入连线同一老毛病）。
+#   完整星座图案只允许出现在天球视图。
+assert 'const full=(viewMode==="sky");' in out, 'constellation must be drawn only in sky view'
+# —— 2026-12-15 新增护栏：整页放大守卫的检测盲区 + 星座只在天球视图 ——
+# 老毛病复发 ⑦：整页放大守卫只查 visualViewport.scale，
+#   宿主用 CSS zoom / transform 放大时完全不触发 → 复位按钮不显示，
+#   用户被困在放大状态里出不来（这才是「双指放大变成整页放大」反复复发的真正原因）。
+#   三路检测信号 + 复位按钮必须放在不被 HUD 遮挡处（原来在底部居中，被 HUD 压住）。
+for _g in ['const isAbnormal=','_zoomOf(document.documentElement)','_layoutZoomed',
+           'left:14px;top:50%','btn.textContent="↺"']:
+    assert _g in out, 'page-zoom guard missing: '+_g
+assert 'Math.abs(s-1)>.02' in out, 'visualViewport scale check missing'
+# 老毛病复发 ⑧：星座图案（45 颗亮星圆圈 + 38 条 IAU 连线）画进太阳系视图，
+#   屏幕包围盒完全包住行星 → 画面中央糊成一团（与 crew 视图混入连线同一老毛病）。
+#   完整星座图案只允许出现在天球视图。
+assert 'const full=(viewMode==="sky");' in out, 'constellation must be drawn only in sky view'
 # —— 2026-12-15 新增护栏：屏幕层可分辨 + 标签阶梯位 ——
 # 老毛病复发 ④：数据层分开 ≠ 屏幕上分得开（三维分离方向若沿视轴，投影后位移≈0），
 #   用户看到的仍是叠在一起的光点（点不开第二个）。构建期无法测屏幕距离，

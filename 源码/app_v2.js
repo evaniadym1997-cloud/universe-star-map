@@ -346,32 +346,51 @@ function drawSun(t){
 function drawConstellations(t){
  if(hidden.has("constellation"))return;
  const cons=D.filter(o=>o.cat==="constellation"&&visible(o));
+ /* ★ 2026-12-15：太阳系视图不再绘制星座图案（连线 + 亮星圆圈）。
+    星座是「地球夜空的图案」，画在以太阳为中心的地图上会与行星、轨道线糊成一团：
+    实测 9 座星座 45 颗亮星 + 38 条连线的屏幕包围盒（x 514–1143 / y 159–780）
+    完全包住行星包围盒（x 682–1077 / y 249–753）→ 画面中央一团乱线乱圈，
+    这与「crew 视图混入星座连线」是同一个老毛病的两种表现，上一轮只修了后者。
+    现改为：完整的星座图案（IAU 连线 + 亮星圆圈）只由【天球视图】呈现——
+    那才是它们的正确归属；太阳系视图只留每座星座中心的一个淡点，
+    标示「那个方向上有一团亮星」，不再喧宾夺主。 */
+ const full=(viewMode==="sky");
  cons.forEach(o=>{
   const stars=o.sky?.stars||[], lines=o.sky?.lines||[];
   const pts=stars.map(s=>projectXYZ(s.x,s.y,s.z,yaw,pitch,zoom,panX,panY));
   const on=stars.map(p=>p.z<=1.3);
-  /* 连线 */
-  ctx.strokeStyle="rgba(255,184,224,.42)"; ctx.lineWidth=1.2;
-  lines.forEach(seg=>{
-   if(!Array.isArray(seg))seg=[seg];
-   for(let i=0;i<seg.length-1;i++){
-    const a=seg[i],b=seg[i+1];
-    if(!on[a]||!on[b])continue;
-    ctx.beginPath(); ctx.moveTo(pts[a].x,pts[a].y); ctx.lineTo(pts[b].x,pts[b].y); ctx.stroke();
-   }
-  });
-  /* 亮星：参考截图的圆圈标记样式 */
-  pts.forEach((p,i)=>{
-   if(!on[i])return;
-   const tw=.75+.25*Math.sin(t*1.5+i);
-   ctx.fillStyle=`rgba(255,240,210,${.85*tw})`;
-   ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,6.28); ctx.fill();
-   ctx.strokeStyle="rgba(255,184,224,.55)"; ctx.lineWidth=1;
-   ctx.beginPath(); ctx.arc(p.x,p.y,6.5,0,6.28); ctx.stroke();
-   if(zoom>=2.6){
-    pushLabel(stars[i].n.split(" ")[0],p.x+9,p.y+2,0,"rgba(255,214,236,.9)",{align:"left",gap:9});
-   }
-  });
+  if(full){
+   /* 连线 */
+   ctx.strokeStyle="rgba(255,184,224,.42)"; ctx.lineWidth=1.2;
+   lines.forEach(seg=>{
+    if(!Array.isArray(seg))seg=[seg];
+    for(let i=0;i<seg.length-1;i++){
+     const a=seg[i],b=seg[i+1];
+     if(!on[a]||!on[b])continue;
+     ctx.beginPath(); ctx.moveTo(pts[a].x,pts[a].y); ctx.lineTo(pts[b].x,pts[b].y); ctx.stroke();
+    }
+   });
+   /* 亮星：参考截图的圆圈标记样式 */
+   pts.forEach((p,i)=>{
+    if(!on[i])return;
+    const tw=.75+.25*Math.sin(t*1.5+i);
+    ctx.fillStyle=`rgba(255,240,210,${.85*tw})`;
+    ctx.beginPath(); ctx.arc(p.x,p.y,2.4,0,6.28); ctx.fill();
+    ctx.strokeStyle="rgba(255,184,224,.55)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,6.5,0,6.28); ctx.stroke();
+    if(zoom>=2.6){
+     pushLabel(stars[i].n.split(" ")[0],p.x+9,p.y+2,0,"rgba(255,214,236,.9)",{align:"left",gap:9});
+    }
+   });
+  } else {
+   /* 太阳系视图：只画亮星本体的小点，不画圆圈、不画连线 */
+   pts.forEach((p,i)=>{
+    if(!on[i])return;
+    const tw=.75+.25*Math.sin(t*1.5+i);
+    ctx.fillStyle=`rgba(255,240,210,${.5*tw})`;
+    ctx.beginPath(); ctx.arc(p.x,p.y,1.5,0,6.28); ctx.fill();
+   });
+  }
   /* 星座中心标签 */
   const c=project(o);
   if(c.z<=1.3&&zoom>=1.4){
@@ -1482,24 +1501,59 @@ window.addEventListener("wheel",blockNativeZoom,{passive:false,capture:true});
  let autoAllowed=true;
  try{ autoAllowed=!sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(e){}
  const btn=document.createElement("button");
- btn.id="zoomReset"; btn.textContent="↺ 复位视图";
- btn.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:none;padding:10px 18px;border-radius:22px;border:1px solid var(--mint);background:#0E1E2C;color:#E8F4F2;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.6)";
- btn.onclick=()=>{ try{sessionStorage.removeItem(KEY);}catch(e){} location.reload(); };
- document.body.appendChild(btn);
- let bad=0, reloading=false;
+ btn.id="zoomReset"; btn.textContent="↺";
+ btn.title="整页被放大 · 点击复位"; btn.setAttribute("aria-label","整页被放大，点击复位视图");
+ /* 复位按钮放在【左侧中部】：底部居中会被 HUD（进度条 / 提示语 / 按钮行）盖住，
+    整页放大时又被一起放大 —— 用户根本找不到，困在放大状态里出不来。
+    左侧中部是画布空白区，任何视口下都不会被其它控件压住。 */
+ btn.style.cssText="position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:10000;display:none;"
+  +"width:46px;height:46px;padding:0;border-radius:50%;border:1px solid var(--mint);"
+  +"background:rgba(10,26,38,.92);color:var(--mint);font-size:22px;font-weight:700;cursor:pointer;"
+  +"box-shadow:0 6px 24px rgba(0,0,0,.6);backdrop-filter:blur(8px)";
+ /* 三路检测信号（2026-12-15 修：只看 visualViewport.scale 是检测盲区）——
+    ① visualViewport.scale ≠ 1        —— 宿主/浏览器做了整页捏合缩放
+    ② html/body 的 CSS zoom ≠ 1        —— 宿主用 zoom 放大
+    ③ 根元素布局宽度超出视口 15%       —— 宿主用 transform 放大
+    原实现只查 ①，而 ②③ 这两种整页放大完全不触发 → 复位按钮不显示 → 用户被困，
+    这正是「双指集中某个区域放大 → 变成整个页面放大」反复复发的真正原因。 */
+ const _zoomOf=(el)=>{ try{ return parseFloat(getComputedStyle(el).zoom)||1; }catch(e){ return 1; } };
+ const _layoutZoomed=()=>{
+  try{
+   const r=document.documentElement.getBoundingClientRect();
+   return r.width>innerWidth*1.15||r.height>innerHeight*1.15;
+  }catch(e){ return false; }
+ };
+ const isAbnormal=()=>{
+  const s=window.visualViewport?.scale||1;
+  return Math.abs(s-1)>.02 || Math.abs(_zoomOf(document.documentElement)-1)>.02
+      || Math.abs(_zoomOf(document.body)-1)>.02 || _layoutZoomed();
+ };
  const forceReset=()=>{
   const m=document.querySelector('meta[name="viewport"]');
   if(m)m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
-  try{window.scrollTo(0,0);}catch(e){}
   try{document.documentElement.style.zoom='';document.body.style.zoom='';}catch(e){}
+  try{document.documentElement.style.transform='';document.body.style.transform='';}catch(e){}
+  try{window.scrollTo(0,0);}catch(e){}
+  /* 强制重排，让 zoom 复位立刻生效（否则要等下一次布局才生效） */
+  try{ void document.documentElement.offsetHeight; }catch(e){}
  };
+ btn.onclick=()=>{
+  try{sessionStorage.removeItem(KEY);}catch(e){}
+  forceReset();
+  /* 复位后仍异常（宿主强制缩放，页面侧无法编程复位）→ 重载一次，
+     多数宿主在重载后会以 1:1 重新布局。 */
+  setTimeout(()=>{ try{location.reload();}catch(e){} },80);
+ };
+ document.body.appendChild(btn);
+ let bad=0, reloading=false;
  const check=()=>{
-  const s=window.visualViewport?.scale||1;
-  const abnormal=Math.abs(s-1)>.02;
+  const abnormal=isAbnormal();
+  /* 一旦检测到异常就立刻显示复位按钮（原来要等 bad>=6 才 reload，
+     按钮却只在异常时显示——等于「知道坏了却不给出口」） */
   btn.style.display=abnormal?"block":"none";
   if(abnormal){
    bad++; forceReset();
-   if(bad>=6&&autoAllowed&&!reloading){
+   if(bad>=12&&autoAllowed&&!reloading){
     reloading=true;
     try{sessionStorage.setItem(KEY,'1');}catch(e){}
     location.reload();
