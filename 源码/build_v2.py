@@ -94,6 +94,25 @@ for _fr, _arr in _byframe.items():
     if len(_arr) < 2: continue
     _m=min(math.dist(a[1], b[1]) for a,b in itertools.combinations(_arr,2))
     assert _m > 0.015, 'objects overlap in frame '+_fr+': '+str(_m)
+# ★ 2026-12-15：上述护栏按 phys.frame 分组，而 L2 四镜在 sun 视图实际用的是
+#   helio 日心坐标——它们物理上同在日地 L2 点，日心距与黄经完全相同，
+#   于是四者屏幕距离恒为 0：放大到 1000× 仍 d=0，只能点开第一台，
+#   其余三台永远点不开（「放大再多倍也分不开、点不开」的老毛病）。
+#   现按各自真实轨道面/相位错开日心位置，此处断言 sun 坐标下四者两两分离。
+_l2h=[(o['id'],(o['helio']['hx'],o['helio']['hy'],o['helio']['hz'])) for o in l2]
+_l2hmin=min(math.dist(a[1],b[1]) for a,b in itertools.combinations(_l2h,2))
+assert _l2hmin > 0.02, 'L2 telescopes coincide in sun(helio) frame: '+str(_l2hmin)
+# ★ 通用护栏：日心坐标系（helio）下任两天体都不得重合。
+#   上一条只查了 L2 四镜，漏掉了「近地轨道天体挤成一团」这一类：
+#   15 个 LEO 天体轨道高度都在 6,571–7,771 km 窄带内，日志压缩后
+#   「礼炮 1 号 × 天宫一号」日心距仅 0.00046 → 屏幕 d=0，叠加在一起点不开。
+#   这类问题的通用解法：日心坐标必须逐对可分辨。
+_helio=[(o['id'],(o['helio']['hx'],o['helio']['hy'],o['helio']['hz']))
+        for o in data if o.get('helio') and o['id']!='sun'
+        and not (o.get('phys') and o['phys'].get('frame')=='crew')]
+_heliomin=min(math.dist(a[1],b[1]) for a,b in itertools.combinations(_helio,2))
+assert _heliomin > 0.004, \
+    'objects coincide in sun(helio) frame: min='+str(_heliomin)+' — they can never be told apart'
 # 罗曼与欧几里得必须在场（NASA / ESA 的 L2 双雄）
 _ids={o['id'] for o in data}
 assert 'roman' in _ids and 'euclid' in _ids, 'Roman / Euclid missing'
@@ -147,6 +166,19 @@ assert next(o for o in _CREW if o['crew']['first_year']==2003)['id']=='yangliwei
     'first astronaut in space must be Yang Liwei (2003)'
 # 首飞最晚的必须是 2026 年首批飞天的神舟二十三/二十四号乘组
 assert max(o['crew']['first_year'] for o in _CREW)==2026, 'latest first flight year must be 2026'
+# ★ 2026-12-15：crew 坐标系必须保证「缩到最低倍率仍能逐个点开」
+#   老毛病复发：仅保证三维弧长间隔 > CREW_MIN_GAP，不足以保证屏幕层可点击——
+#   实测 crew 视图 1× 时「张陆 × 武飞」屏幕间距 32px < 可点击阈值 36px，
+#   两人挤成一个点，放大前根本点不开。护栏要求三维最小间距 ≥ CREW_MIN_GAP_SCREEN。
+_CR=[(o['phys']['x'],o['phys']['y'],o['phys']['z']) for o in _CREW]
+_crmin=1e9
+for _i in range(len(_CR)):
+    for _j in range(_i+1,len(_CR)):
+        _d=math.dist(_CR[_i],_CR[_j])
+        if _d<_crmin: _crmin=_d
+assert _crmin>=0.074, 'crew members too close in 3D (min='+str(round(_crmin,4))+') — they would overlap at 1x zoom'
+# 同时要求环半径足够大：crew 视图 1× 时相邻两人屏幕间距需 > 36px
+assert max(o['phys']['ring_r'] for o in _CREW)>=0.6, 'crew outer ring too small to separate members at 1x'
 # 成就年表：24 条、逐年递增、每条附权威出处
 _MS=cn_milestones['items']
 assert len(_MS)==24, 'expected 24 China milestones, got '+str(len(_MS))
@@ -227,6 +259,27 @@ for guard in ['let wheelMode=','function applyWheelMode()','cosmos_wheel_mode',
               'if(e.ctrlKey||e.metaKey)','wheelMode==="pan"','id="wheelMode"','id="wheelModeVal"',
               'wheelPan','wheelZoom','panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;']:
     assert guard in out, 'gesture split guard missing: '+guard
+# —— 2026-12-15 新增护栏：滚轮自动分流 + 捏合全页面生效 ——
+# 老毛病复发 ①：滚轮默认恒为「平移」，鼠标用户滚轮只能平移、完全无法缩放
+#   （触控板需要平移是对的，但把鼠标滚轮一并挡掉就等于「放大缩小失灵」）。
+#   现在三态：自动（按滚轮来源分流）/ 缩放 / 平移，且自动态要能识别鼠标滚轮。
+for guard in ['function isMouseWheel','function effectiveWheelMode','"auto"',
+              'wheelMode==="auto"?"zoom"','wheelMode==="zoom"?"pan"','"wheelAuto"',
+              'Number.isInteger(e.deltaY)','Math.abs(e.deltaY)>=50']:
+    assert guard in out, 'wheel auto-split guard missing: '+guard
+# ★ 移动端会把滚轮 delta 折半（实测 CDP 移动视口 deltaY=-100 → -50）。
+#   阈值若卡在 100，真机上的鼠标滚轮会被误判成触控板 → 又变成「只能平移不能缩放」。
+assert 'Math.abs(e.deltaY)>=50' in out, 'mouse-wheel threshold must accept halved deltas (>=50)'
+# 老毛病复发 ②：捏合只挂在 canvas 上，顶栏 / 视图标签页 / 图例 / 筛选条这些
+#   浮层挡住的地方双指完全无响应（死区）→ 用户表现为「双指集中某个区域放大，没反应」。
+#   捏合状态机必须挂在 document 捕获阶段，且 endPinch 同理（否则 pinch 状态卡死，
+#   multiTouch() 恒真 → 单指旋转与长按平移全死）。
+for guard in ['document.addEventListener("touchstart"','document.addEventListener("touchmove"',
+              'document.addEventListener("touchend"','document.addEventListener("touchcancel"',
+              'capture:true']:
+    assert guard in out, 'pinch-must-be-document-level guard missing: '+guard
+assert 'cv.addEventListener("touchstart"' not in out, \
+    'pinch must not be canvas-only (UI overlays create a dead zone)'
 # 浏览器接管手势时会发 pointercancel；若不复位 pinch 状态，
 # multiTouch() 永远为 true，单指旋转/长按平移/双指捏合会全部失灵。
 assert 'if(pinching||!activePointers.size){ pinching=false; pinchD=0; pinchMid=null; }' in out, \
@@ -257,6 +310,21 @@ assert '距离跨越 ${sp} 个数量级' in out, 'true-scale group span must be 
 assert '距离跨越 8 个数量级' not in out, 'stale hardcoded order-of-magnitude claim'
 assert 'function scaleOrders' in out and '{ORD}' in out, 'tips order-of-magnitude must be computed'
 assert '约 17 个数量级' not in out, 'stale hardcoded order-of-magnitude in tips'
+# —— 2026-12-15 新增护栏：屏幕层可分辨 + 标签阶梯位 ——
+# 老毛病复发 ④：数据层分开 ≠ 屏幕上分得开（三维分离方向若沿视轴，投影后位移≈0），
+#   用户看到的仍是叠在一起的光点（点不开第二个）。构建期无法测屏幕距离，
+#   故由 _verify_cn.py 实测断言；此处只保证「分离后处理」代码在场，
+#   防止有人删掉后处理、重引入「放大再多倍也分不开」。
+for _g in ['MIN_HELIO_GAP = 0.012', 'def _sep_dir', '_sep_dir(_a,_b)',
+           'L2_SEP', 'L2_BEARING', 'CREW_MIN_GAP_SCREEN']:
+    assert _g in out or _g in (ROOT/'data_v4.py').read_text(encoding='utf-8') \
+        or _g in (ROOT/'data_v6.py').read_text(encoding='utf-8'), \
+        'separation guard missing: '+_g
+# 标签避让：密集簇必须能沿轴向拉开成阶梯，否则极密集处标签会被整条丢弃
+# （实测登月任务簇 6 个天体在窄屏 2.2× 挤在 15px 内 → 阿耳忒弥斯 2 号标签消失）
+assert '(tw+g)' in out and '4*(tw+g)' in out, \
+    'label candidates must include axial staircase positions (dense clusters drop labels)'
+assert 'function labelCands' in out
 print('zoom guard: OK  |  zoom bounds: 0.2–1000  OK  |  label avoidance OK  |  long-press pan guard OK'
       '  |  gesture split guard OK  |  cosmos scale OK  |  build-fingerprint guard OK'
       '  |  dynamic-count guard OK')

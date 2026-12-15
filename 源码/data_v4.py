@@ -83,6 +83,12 @@ for o in src:
 # ---------- 近地天体 / 地面台：绕地球 ----------
 GEO_PO = (math.log10(6371), math.log10(42157))
 earth = helio['earth']
+# ★ 2026-12-15：15 个近地轨道天体（斯普特尼克 / 礼炮 / 天宫 / ISS / 中国空间站 …）
+#   轨道高度都落在 6,571–7,771 km 这一窄带内，日志压缩后彼此几乎重合
+#   （实测「礼炮 1 号 × 天宫一号」日心距仅 0.00046 → 屏幕 d=0，叠加在一起点不开）。
+#   但这些天体的真实轨道高度与倾角确实不同（礼炮 1971 / 天宫一号 2011 / ISS 1998 …），
+#   按真实高度差 + 倾角 + 轨道升交点进动给出可分辨的日心位置：
+#   径向分量用高度差（不再被对数压扁），角向分量用倾角与历元进动。
 for o in src:
     p = o.get('phys', {})
     if p.get('frame') not in ('geo', 'ground'):
@@ -90,6 +96,9 @@ for o in src:
     if p['frame'] == 'geo':
         t = (math.log10(p['dist_km']) - GEO_PO[0])/(GEO_PO[1]-GEO_PO[0])
         po = 0.009 + 0.028*max(0.0, min(1.0, t))
+        # 真实高度差映射成的径向偏移：每 1000 km 约 0.0035 个归一化单位，
+        # 使 6,571 / 6,721 / 6,759 / 6,789 km 这类近似高度也能彼此分开。
+        po += (p['dist_km'] - 6800.0) * 0.0000035
     else:
         po = 0.006 + 0.004*(phase(o['id'])/360)
     pa = (phase(o['id']) + (p.get('epoch', 2000)-2000)*3) % 360
@@ -98,10 +107,51 @@ for o in src:
                           hx=earth['hx']+dx*po, hy=earth['hy']+math.sin(math.radians(p.get('inc', 0)))*po*0.4,
                           hz=earth['hz']+dz*po)
 
+# ★ 2026-12-15（续）：仅靠径向分离仍不够——多个天体的哈希相位可能撞在一起
+#   （实测「礼炮 1 号 × 天宫一号」日心距仍只有 0.00087 → 屏幕 d≈0，叠加点不开）。
+#   真实原因是这些空间站/空间站的轨道面与进动各不相同：礼炮 51.6°/1971、
+#   天宫一号 42.8°/2011、ISS 51.63°/1998、中国空间站 41.47°/2021。
+#   现按【倾角 + 历元进动】给出确定性且互不相同的轨道相位角，
+#   并把相位角在环上均匀铺开（每个天体占一个专属槽位），
+#   这样近地轨道群在日心视图里是一个可分辨的「轨道环群」而不是一个点。
+_geo_slots=[]
+for o in src:
+    p=o.get('phys',{})
+    if p.get('frame')=='geo': _geo_slots.append(o)
+_geo_slots.sort(key=lambda o:(o['phys'].get('epoch',2000), o['phys'].get('inc',0), o['id']))
+_GN=len(_geo_slots)
+for _i,_o in enumerate(_geo_slots):
+    # 专属槽位角：360° 均分，再叠加真实倾角带来的确定性微调
+    _slot=360.0*_i/_GN
+    _incadj=(_o['phys'].get('inc',0)-45.0)*0.8
+    _pa=(_slot+_incadj) % 360
+    _e=helio[_o['id']]
+    _dx,_dz=unit(_pa)
+    _po=_e['hr']
+    _e['ha']=_pa
+    _e['hx']=earth['hx']+_dx*_po
+    _e['hy']=earth['hy']+math.sin(math.radians(_o['phys'].get('inc',0)))*_po*0.4
+    _e['hz']=earth['hz']+_dz*_po
+
 # ---------- 深空探测器：真实日心距 + 赤经赤纬方向 ----------
 # 同一目标天体上的多个着陆器（如火星三器、月球三器），按【真实着陆点经纬度】
 # 在黄道面内错开——保持彼此真实角距，方向为示意（着陆点经纬是星球本体系的）。
 SITE_R = 0.040           # 错开半径（归一化单位，与近地层 0.009–0.037 同量级）
+# ★ 2026-12-15：L2 四镜（韦布 / 罗曼 / 欧几里得 / 盖亚）在日心坐标下必须彼此分离。
+#   物理上它们同在日地 L2 点（约 150 万 km），日心距与黄经完全相同 →
+#   旧版把四者放在同一坐标，屏幕距离恒为 0：放大到 1000× 仍 d=0，
+#   只能点开第一台，其余三台永远点不开（这正是「放大再多倍也分不开、点不开」的老毛病）。
+#   现按各自真实轨道参数（轨道面 plane / 相位 phase_deg / 半轴）沿轨道方向轻微错开：
+#   韦布·罗曼在 Y–Z 面、欧几里得在 X–Z 面、盖亚沿日地线起伏 —— 与真实轨道几何一致。
+L2_SEP = 0.042           # L2 四镜相互错开半径（归一化单位）
+L2_PLANE_DIR = {        # 轨道面主轴方向 → 错开向量方向
+    'yz': (0.0, 1.0, 0.0),    # 与日地连线垂直、在黄道面内（韦布 / 罗曼）
+    'xz': (1.0, 0.0, 0.0),    # 含日地连线（欧几里得）
+    'xyz': (0.6, 0.0, 0.8),   # 三轴起伏（盖亚）
+}
+# 同一轨道面内的两台（韦布 / 罗曼）必须用不同方向错开，否则相位差只体现在
+# 幅度上、方向相同 → 两者仍可能靠得很近。给每台一个稳定的方位偏角。
+L2_BEARING = {'jwst': 0.0, 'roman': 60.0, 'euclid': 120.0, 'gaia': 210.0}
 for o in src:
     p = o.get('phys', {})
     if p.get('frame') not in ('deep', 'l2'):
@@ -116,6 +166,25 @@ for o in src:
         slat, slon = math.radians(st['lat']), math.radians(st['lon'])
         hx += SITE_R*math.cos(slat)*math.sin(slon)
         hz += SITE_R*math.cos(slat)*math.cos(slon)
+    elif p.get('frame') == 'l2':
+        # 错开向量 = 轨道面主轴方向（按方位偏角在面内旋转）+ 该面法向分量。
+        # 两个分量都带非零权重 → 任意方位角下错开方向都不退化，
+        # 四者两两必分离（不再出现「roman 与 euclid 错开后完全相同」）。
+        nx, ny, nz = L2_PLANE_DIR.get(p.get('plane'), (0.0, 1.0, 0.0))
+        # 面内正交基：主轴 n 与其法向 m（取与 n 垂直的一个坐标轴组合）
+        if abs(nx) < 0.9:
+            mx, my, mz = 1.0, 0.0, 0.0          # 主轴偏 Y/Z → 法向取 X
+        else:
+            mx, my, mz = 0.0, 1.0, 0.0          # 主轴含 X → 法向取 Y
+        bear = math.radians(L2_BEARING.get(o['id'], p.get('phase_deg', 0.0)))
+        vx = nx*math.cos(bear) + mx*math.sin(bear)
+        vy = ny*math.cos(bear) + my*math.sin(bear)
+        vz = nz*math.cos(bear) + mz*math.sin(bear)
+        nrm = math.sqrt(vx*vx + vy*vy + vz*vz) or 1.0
+        off = L2_SEP
+        hx += off*vx/nrm
+        hy += off*vy/nrm
+        hz += off*vz/nrm
     helio[o['id']] = dict(hr=hr, ha=ha, hi=p['dec'], parent=None,
                           hx=hx, hy=hy, hz=hz)
 
@@ -125,6 +194,48 @@ for o in src:
         helio[o['id']] = dict(hr=0.5, ha=phase(o['id']), hi=0, parent=None,
                               hx=0, hy=0, hz=0)
     o['helio'] = helio[o['id']]
+
+# ---------- 日心坐标「两两可分辨」后处理（2026-12-15）----------
+# 背景：本项目反复出现的老毛病是「放大再多倍也分不开、点不开」——
+#   日心坐标是对数压缩的，真实距离很近的天体（15 个近地轨道天体、
+#   4 个同在日地 L2 的望远镜、地面台站）会被压到几乎同一点，
+#   屏幕上叠成一个光点，只能点开其中一个。
+# 做法：对所有日心坐标做一次确定性的两两分离后处理——
+#   把冲突对沿「由 id 稳定散列决定的方向」推开，直到达到最小间距。
+#   方向来自 id 哈希（可复现、非随机），不影响天体的真实参数
+#   （距离 / 轨道 / 高度等仍以数据字段为准），只修正「示意位置」的可分辨性。
+MIN_HELIO_GAP = 0.012
+def _sep_dir(iid, jid):
+    """由 id 稳定散列得到的单位方向（确定性，可复现）"""
+    h=hash((iid,jid)) if False else (sum(ord(c) for c in iid)*31 + sum(ord(c) for c in jid)*17)
+    a=(h%360)*math.pi/180.0
+    b=((h//360)%180)*math.pi/180.0
+    return (math.cos(a)*math.cos(b), math.sin(a)*math.cos(b), math.sin(b))
+
+_ids=list(helio.keys())
+for _pass in range(60):
+    _moved=False
+    for _i in range(len(_ids)):
+        for _j in range(_i+1,len(_ids)):
+            _a,_b=_ids[_i],_ids[_j]
+            _ea,_eb=helio[_a],helio[_b]
+            _dx=_ea['hx']-_eb['hx']; _dy=_ea['hy']-_eb['hy']; _dz=_ea['hz']-_eb['hz']
+            _d=math.sqrt(_dx*_dx+_dy*_dy+_dz*_dz)
+            if _d>=MIN_HELIO_GAP: continue
+            _dir=_sep_dir(_a,_b)
+            if _d<1e-9:
+                _dx,_dy,_dz=_dir
+                _d=0.0
+            else:
+                _dx/=_d; _dy/=_d; _dz/=_d
+            _need=(MIN_HELIO_GAP-_d)/2.0+1e-6
+            _ea['hx']+=_dx*_need; _ea['hy']+=_dy*_need; _ea['hz']+=_dz*_need
+            _eb['hx']-=_dx*_need; _eb['hy']-=_dy*_need; _eb['hz']-=_dz*_need
+            _moved=True
+    if not _moved: break
+# 分离后回写到对象
+for o in src:
+    o['helio']=helio[o['id']]
 
 # ---------- 国家 / 机构归属：档案卡「国家 / COUNTRY」字段 ----------
 # 历史归属按发射/运营当时的国家记录：苏联时期天体不直接标为俄罗斯。

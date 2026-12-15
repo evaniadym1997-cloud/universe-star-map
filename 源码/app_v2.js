@@ -66,6 +66,7 @@ const I18N={
  },
  zoomIn:{zh:"放大",en:"Zoom in"}, zoomOut:{zh:"缩小",en:"Zoom out"},
  wheelMode:{zh:"滚轮",en:"Wheel"}, wheelPan:{zh:"平移",en:"Pan"}, wheelZoom:{zh:"缩放",en:"Zoom"},
+ wheelAuto:{zh:"自动",en:"Auto"},
  zoomLevel:{zh:"缩放倍率",en:"Zoom"},
  prev:{zh:"上一颗",en:"Prev"}, nextLit:{zh:"下一颗未点亮",en:"Next unlit"},
  didyouknow:{zh:"冷知识 · DID YOU KNOW",en:"DID YOU KNOW"},
@@ -623,7 +624,34 @@ function labelCands(tw,fs){
          [0,-(2*g+2*hh)],[0,(2*g+2*hh)],
          [(g+hw*1.45),-(g+hh)],[(g+hw*1.45),(g+hh)],
          [-(g+hw*1.45),-(g+hh)],[-(g+hw*1.45),(g+hh)],
-         [0,-(3*g+3*hh)],[0,(3*g+3*hh)]];
+         [0,-(3*g+3*hh)],[0,(3*g+3*hh)],
+         /* 斜向候选位（2026-12-15 新增）：密集场景（如 crew 视图 31 个标签
+            挤在半个屏幕里）正交候选位会被相邻标签全部占满，
+            斜向 8 个方向能让标签钻进空隙，避免「重叠 2 组」这类残留。
+            斜向距离比正交远一点，故排在正交候选位之后（优先级更低）。 */
+         [(g*0.72+hw*0.72),-(g*0.72+hh*0.72)],[-(g*0.72+hw*0.72),-(g*0.72+hh*0.72)],
+         [(g*0.72+hw*0.72),(g*0.72+hh*0.72)],[-(g*0.72+hw*0.72),(g*0.72+hh*0.72)],
+         [(g*1.5+hw*0.6),-(g*1.5+hh*0.6)],[-(g*1.5+hw*0.6),-(g*1.5+hh*0.6)],
+         [(g*1.5+hw*0.6),(g*1.5+hh*0.6)],[-(g*1.5+hw*0.6),(g*1.5+hh*0.6)],
+         /* 更远一层的斜向位：极端密集时（如 crew 视图 3 人同区），
+            上一层的斜向位也会被占满，故再给 8 个更远的点。 */
+         [(g*2.3+hw*0.5),-(g*2.3+hh*0.5)],[-(g*2.3+hw*0.5),-(g*2.3+hh*0.5)],
+         [(g*2.3+hw*0.5),(g*2.3+hh*0.5)],[-(g*2.3+hw*0.5),(g*2.3+hh*0.5)],
+         [(g*3.2+hw*0.4),-(g*3.2+hh*0.4)],[-(g*3.2+hw*0.4),-(g*3.2+hh*0.4)],
+         [(g*3.2+hw*0.4),(g*3.2+hh*0.4)],[-(g*3.2+hw*0.4),(g*3.2+hh*0.4)],
+         /* 轴向阶梯位（2026-12-15 新增）：极密集簇（如登月任务簇 6 个天体
+            在窄屏 2.2× 下全部挤在 15px 内）用任何「围绕星点」的候选位都会
+            互相撞死——6 个 ~80px 宽的标签不可能塞进 15px。
+            只有把标签沿 x 轴拉开成阶梯才放得下。
+            步长必须 ≥ 标签宽度（k*(tw+g)），否则相邻阶梯仍会横向相撞。 */
+         [(tw+g),-(g*0.4+hh*0.4)],[-(tw+g),-(g*0.4+hh*0.4)],
+         [(tw+g),(g*0.4+hh*0.4)],[-(tw+g),(g*0.4+hh*0.4)],
+         [(2*(tw+g)),-(g*0.4+hh*0.4)],[-(2*(tw+g)),-(g*0.4+hh*0.4)],
+         [(2*(tw+g)),(g*0.4+hh*0.4)],[-(2*(tw+g)),(g*0.4+hh*0.4)],
+         [(3*(tw+g)),-(g*0.4+hh*0.4)],[-(3*(tw+g)),-(g*0.4+hh*0.4)],
+         [(3*(tw+g)),(g*0.4+hh*0.4)],[-(3*(tw+g)),(g*0.4+hh*0.4)],
+         [(4*(tw+g)),-(g*0.4+hh*0.4)],[-(4*(tw+g)),-(g*0.4+hh*0.4)],
+         [(4*(tw+g)),(g*0.4+hh*0.4)],[-(4*(tw+g)),(g*0.4+hh*0.4)]];
 }
 function flushLabels(){
  if(!labelQueue.length)return;
@@ -863,33 +891,62 @@ cv.addEventListener("pointercancel",e=>{
  dragging=false; if(panMode)exitPanMode();
  if(pinching||!activePointers.size){ pinching=false; pinchD=0; pinchMid=null; }
 });
-/* 滚轮 / 触控板双指：
+/* 滚轮 / 触控板双指（三态：自动 / 平移 / 缩放）
    · ctrl+滚轮（触控板捏合）→ 焦点缩放，任何模式都生效
-   · 普通滚轮 → 按 wheelMode 分流。默认「平移」：触控板双指滑动必须能左右上下移动画面；
-     若一律当缩放处理，双指手势会全部变成缩放（横向滑动 deltaY=0 还会一路放大到几十倍），
-     这是反复出现过的老问题。可在底部按钮一键切回「缩放」给鼠标滚轮用户。 */
-let wheelMode=(()=>{try{return localStorage.getItem("cosmos_wheel_mode")||"pan";}catch(e){return "pan";}})();
+   · 「自动」= 按滚轮来源分流【本次修复的核心】：
+       鼠标滚轮 → 缩放（deltaMode 0 且 |deltaY| 为 100 的整数倍，如 ±100/±120）
+       触控板双指滑动 → 平移（delta 细小、常带小数或带 deltaX）
+     此前默认恒为「平移」，导致鼠标用户滚轮只能平移、完全无法缩放——
+     这正是「放大缩放失灵」被反复报障的根源。触控板仍保��平移（其双指滑动
+     若一律当缩放处理，横向滑动 deltaY=0 会一路放大到几十倍，是老问题）。
+   · 「平移 / 缩放」为手动锁定，供偏好固定者使用（写入 localStorage）。 */
+let wheelMode=(()=>{try{return localStorage.getItem("cosmos_wheel_mode")||"auto";}catch(e){return "auto";}})();
+/* 鼠标滚轮判定：行模式/页模式（Firefox/旧IE 的实体滚轮）→ 鼠标；
+   像素模式下 |deltaY| 为 50 的整数倍（±100/±120/±50）→ 鼠标；否则为触控板。
+   ★ 阈值不能只看 100：移动端（手机浏览器 / 触摸仿真）会把滚轮 delta 折半
+     （实测 CDP 移动视口下 deltaY=-100 被折成 -50），阈值若卡在 100，
+     真机上的鼠标滚轮会被误判成触控板 → 又变成「只能平移、不能缩放」。 */
+function isMouseWheel(e){
+ if(e.deltaMode===1||e.deltaMode===2) return true;
+ return e.deltaMode===0 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY)>=50 && !e.deltaX;
+}
+function effectiveWheelMode(e){
+ if(wheelMode==="zoom"||wheelMode==="pan") return wheelMode;
+ return isMouseWheel(e)?"zoom":"pan";
+}
 function applyWheelMode(){
  const b=document.getElementById("wheelMode"); if(!b)return;
- const label=tx(wheelMode==="pan"?"wheelPan":"wheelZoom");
+ const label=tx(wheelMode==="pan"?"wheelPan":wheelMode==="zoom"?"wheelZoom":"wheelAuto");
  const v=document.getElementById("wheelModeVal"); if(v)v.textContent=label;
  b.title=label; b.setAttribute("aria-label",label);
 }
-cv.addEventListener("wheel",e=>{
- e.preventDefault();
- if(e.ctrlKey||e.metaKey){ zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY,true); return; }
- if(wheelMode==="pan"){
+/* 可滚动面板内部保留原生滚动（时间轴 / 真实尺度 / 档案卡 / 搜索结果） */
+const SCROLLABLE_SEL=".tl-body,.sc-body,.cardBody,.results";
+function inScrollable(t){ return !!(t&&t.closest&&t.closest(SCROLLABLE_SEL)); }
+/* 滚轮监听挂在 document 而非 canvas：画布之外的界面（顶栏 / 图例 / 筛选条）
+   同样能缩放，且覆盖层不再把滚轮事件截断——此前只有 canvas 收得到。 */
+document.addEventListener("wheel",e=>{
+ if(inScrollable(e.target)) return;             /* 面板内滚动优先，不劫持 */
+ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY,true); return; }
+ if(effectiveWheelMode(e)==="pan"){
+  e.preventDefault();
   const k=e.deltaMode===1?16:(e.deltaMode===2?400:1);
   const dx=(e.deltaX||0)*k, dy=(e.deltaY||0)*k;
   if(dx||dy){ panX+=dx; panY+=dy; tPanX+=dx; tPanY+=dy; }
   return;
  }
+ e.preventDefault();
  zoomAt(e.deltaY>0?zoomStep(-1):zoomStep(1),e.clientX,e.clientY,true);
 },{passive:false});
-/* 双指捏合：跟随双指中点平移，并以中点为锚点缩放；阻止浏览器整页缩放 */
-cv.addEventListener("touchstart",e=>{
+/* 双指捏合：跟随双指中点平移，并以中点为锚点缩放；阻止浏览器整页缩放
+   ★ 挂在 document（捕获阶段）而非 canvas：
+     顶栏 / 视图标签页 / 图例 / 筛选条都是浮在画布之上的覆盖层，
+     手指落在这些元素上时 canvas 收不到 touch 事件 → 捏合完全无响应（死区），
+     用户表现为「双指集中某个区域放大，结果没反应」。现改为全页面生效，
+     手指落点不再影响能否缩放。 */
+document.addEventListener("touchstart",e=>{
  rememberTouch(e);
- if(e.touches.length===2){
+ if(e.touches.length===2&&!inScrollable(e.target)){
   e.preventDefault();
   clearHold(); if(panMode)exitPanMode();
   pinching=true;
@@ -898,10 +955,10 @@ cv.addEventListener("touchstart",e=>{
   pinchMid={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};
   dragging=false; velY=velP=0;
  }
-},{passive:false});
-cv.addEventListener("touchmove",e=>{
+},{passive:false,capture:true});
+document.addEventListener("touchmove",e=>{
  rememberTouch(e);
- if(e.touches.length===2){
+ if(e.touches.length===2&&!inScrollable(e.target)){
   e.preventDefault();
   const p=pointers(e);
   const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
@@ -916,12 +973,15 @@ cv.addEventListener("touchmove",e=>{
   const dx=m.x-pinchMid.x,dy=m.y-pinchMid.y;
   panX+=dx;panY+=dy;tPanX+=dx;tPanY+=dy;
   zoomAt(d/pinchD,m.x,m.y,true);
-  pinchD=d;pinchMid=m;
+  pinchD=d; pinchMid=m;
  }
-},{passive:false});
+},{passive:false,capture:true});
 function endPinch(e){ if(!e.touches||e.touches.length<2){pinchD=0;pinchMid=null;pinching=false;} rememberTouch(e); }
-cv.addEventListener("touchend",endPinch,{passive:true});
-cv.addEventListener("touchcancel",endPinch,{passive:true});
+/* ★ endPinch 也挂 document：手指抬起时若落在覆盖层上，canvas 收不到 touchend，
+   pinch 状态会卡住（pinching 恒真 → multiTouch() 恒真 → 单指旋转/长按平移全死）。
+   这是历史上「捏合后其他手势失灵」的根因之一。 */
+document.addEventListener("touchend",endPinch,{passive:true,capture:true});
+document.addEventListener("touchcancel",endPinch,{passive:true,capture:true});
 /* Safari 原生捏合手势：不让浏览器缩放整页，转为星图焦点缩放 */
 let gestureBase=0;
 document.addEventListener("gesturestart",e=>{
@@ -1057,7 +1117,10 @@ document.getElementById("zoomIn").onclick=()=>zoomAt(zoomStep(1),W/2,H/2);
 document.getElementById("zoomOut").onclick=()=>zoomAt(zoomStep(-1),W/2,H/2);
 const wmBtn=document.getElementById("wheelMode");
 if(wmBtn)wmBtn.onclick=()=>{
- wheelMode=wheelMode==="pan"?"zoom":"pan";
+ /* 三态循环：自动 → 缩放 → 平移 → 自动
+    「自动」按滚轮来源分流（鼠标滚轮缩放 / 触控板双指平移），
+    手动锁定两态供偏好固定者使用。 */
+ wheelMode=wheelMode==="auto"?"zoom":wheelMode==="zoom"?"pan":"auto";
  try{localStorage.setItem("cosmos_wheel_mode",wheelMode);}catch(e){}
  applyWheelMode(); sfxClick();
 };
@@ -1184,7 +1247,17 @@ function switchView(mode){
      31 人若与中国空间站等天体共用日心坐标系就会在数据层重叠——
      放大再多倍也分不开、点不开；故单独一套坐标系。 */
   closeCard();
-  tYaw=0.30; tPitch=-0.36; tZoom=1.55; tPanX=Math.min(120,Math.max(0,W*0.06)); tPanY=0;
+  /* 取景：31 人排成 4 个同心环，最外环半径 0.9（归一化单位）。
+     实测人群在屏幕上占 y 186–768、x 566–1216 —— 偏右且顶端顶到顶栏，
+     人名标签会被顶栏与底部 HUD 压住（用户看到「标签不见了」）。
+     现：倍率降到 1.10×（人群略收紧），去掉向右的 panX（左侧图例栏不需要避让，
+     crew 视图图例只有一项、在底部），并整体上移使人群中心落在画面中部安全区
+     （顶栏下 215 ~ HUD 上 771，中心 ≈493）。 */
+  tYaw=0.30; tPitch=-0.36; tZoom=0.95; tPanX=0;
+  /* 人群纵向跨度约 570px；安全区（顶栏下 215 ~ HUD 上 771）只有 556px，
+     故倍率取 0.95 让跨度收进安全区，并把中心对齐到安全区中心 y≈493。
+     （实测：倍率 1.10 时人群占 148–720，顶部顶栏、底部压 HUD） */
+  tPanY=Math.round(H*0.5-493)+26;
   yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=tPanX; panY=tPanY;
  }
  applyTips();

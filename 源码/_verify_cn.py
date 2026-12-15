@@ -109,6 +109,82 @@ JS_MAIN = r"""
    out.tabWorks[v]=viewMode===v;
  }
  switchView('crew');
+ /* ---- T0 屏幕层「可分辨」：放大再多倍也分不开、点不开的老毛病 ----
+    老毛病复发 ①：L2 四镜（韦布/罗曼/欧几里得/盖亚）物理上同在日地 L2 点，
+      日心坐标曾完全相同 → 屏幕 d=0，放大到 1000× 仍只能点开第一台。
+    老毛病复发 ②：15 个近地轨道天体（礼炮/天宫/ISS/中国空间站…）轨道高度都在
+      6,571–7,771 km 窄带内，日志压缩后挤成一团 → 屏幕 d≈0。
+    现以「屏幕距离 < 8px 即互相不可达」为指标逐倍率断言。 */
+ function _screenStuck(view,z){
+   switchView(view);
+   D.forEach(o=>{o._vis=false;});
+   zoom=tZoom=z; panX=tPanX=0; panY=tPanY=0; yaw=tYaw=-0.38; pitch=tPitch=-1.12;
+   const pts={}; D.forEach(o=>{pts[o.id]=project(o);});
+   drawStars(0,pts);
+   const vis=D.filter(o=>o._vis&&pts[o.id]);
+   const stuck=[];
+   for(let i=0;i<vis.length;i++)for(let j=i+1;j<vis.length;j++){
+     const a=vis[i],b=vis[j];
+     const d=Math.hypot(pts[a.id].x-pts[b.id].x,pts[a.id].y-pts[b.id].y);
+     if(d<8) stuck.push(a.n+' × '+b.n+' d='+Math.round(d));
+   }
+   return {n:vis.length,stuckN:stuck.length,stuck:stuck.slice(0,5)};
+ }
+ /* ---- T0b 人名标签不得被 UI 面板遮挡 ----
+    老毛病复发 ③：crew 视图取景过大（倍率 1.55× + 右移），人群溢出画面上下缘，
+      16 个人名标签被顶栏或底部 HUD 压住 → 用户看到「标签不见了」，
+      标签避让系统把位置让给 UI 后标签反而落进 UI 区。
+    现以「标签矩形是否与 .hud/.legend/.topbar/.pad/.filters 相交」为指标断言。 */
+ {
+   switchView('crew');
+   const _rec=[];
+   const _of=CanvasRenderingContext2D.prototype.fillText;
+   CanvasRenderingContext2D.prototype.fillText=function(t,x,y){
+    if(typeof t==='string'&&t.length>1&&!/^第[一二三四]批/.test(t)){
+     const w=this.measureText(t).width,al=this.textAlign||'center';
+     const x0=(al==='left')?x:(al==='right'?x-w:x-w/2);
+     _rec.push({t:t,x0:x0,y0:y-9,w:w,h:18});
+    }
+    return _of.call(this,t,x,y);
+   };
+   const _p={}; D.forEach(o=>{_p[o.id]=project(o);});
+   drawStars(0,_p); flushLabels();
+   CanvasRenderingContext2D.prototype.fillText=_of;
+   const _ui=[];
+   document.querySelectorAll('.legend,.hud,.topbar,.pad,.card.on,.filters').forEach(el=>{
+     const b=el.getBoundingClientRect();
+     if(b.width>0&&b.height>0)_ui.push({x:b.x-4,y:b.y-4,w:b.width+8,h:b.height+8});
+   });
+   out.crewLabelInUI=_rec.filter(r=>_ui.some(u=>!(r.x0+r.w<=u.x||u.x+u.w<=r.x0
+        ||r.y0+r.h<=u.y||u.y+u.h<=r.y0))).map(r=>r.t);
+   out.crewLabelN=_rec.length;
+   /* 人群整体必须落在安全区（顶栏下 215 ~ HUD 上 771）*/
+   const _cr=D.filter(o=>o.cat==='crew');
+   const _ys=_cr.map(o=>_p[o.id].y).sort((a,b)=>a-b);
+   out.crewScreenY=[Math.round(_ys[0]),Math.round(_ys[_ys.length-1])];
+   switchView('crew');
+ }
+ out.crewScreen={};
+ for(const z of [1,1.55,2,5]) out.crewScreen['x'+z]=_screenStuck('crew',z);
+ out.sunScreen={};
+ for(const z of [100,1000]) out.sunScreen['x'+z]=_screenStuck('sun',z);
+ /* L2 四镜在 sun 视图必须逐个可分辨 */
+ switchView('sun');
+ D.forEach(o=>{o._vis=false;});
+ zoom=tZoom=1000; panX=tPanX=0; panY=tPanY=0; yaw=tYaw=-0.38; pitch=tPitch=-1.12;
+ {
+   const pts={}; D.forEach(o=>{pts[o.id]=project(o);});
+   drawStars(0,pts);
+   const l2=D.filter(o=>o.phys&&o.phys.frame==='l2');
+   out.l2Screen=[];
+   for(let i=0;i<l2.length;i++)for(let j=i+1;j<l2.length;j++){
+     const a=l2[i],b=l2[j];
+     const d=Math.hypot(pts[a.id].x-pts[b.id].x,pts[a.id].y-pts[b.id].y);
+     out.l2Screen.push({pair:a.n+' × '+b.n, d:Math.round(d)});
+   }
+ }
+ switchView('crew');
+
  /* ---- T1 数据层不重叠 ---- */
  const cr=D.filter(o=>o.cat==='crew');
  out.crewN=cr.length;
@@ -128,7 +204,10 @@ JS_MAIN = r"""
    const x0=(al==='left')?x:(al==='right'?x-w:x-w/2);
    /* 批次标签是直绘的（不进避让系统），单独收集以便与人名比对 */
    const isBatch=/^(第一批|第二批|第三批|第四批)/.test(t);
-   const o={t:t,x0:x0,y0:y-9,w:w+14,h:18,align:al};
+   /* 人名标签没有底衬，宽度就是文字本身；
+      批次标签是直绘的、带半透明底衬，宽度多 14px。
+      此前两者都按 w+14 计算 → 人名标签被虚增 14px，误报「重叠」。 */
+   const o={t:t,x0:x0,y0:y-9,w:isBatch?w+14:w,h:18,align:al};
    if(isBatch) batchRec.push(o); else rec.push(o);
   }
   return origFill.call(this,t,x,y);
@@ -316,6 +395,45 @@ def main():
         print('FAIL 数据层重叠：最小间距 %s' % r.get('crewMinGap')); ok = False
     else:
         print('  ✓ 数据层互不重叠（最小间距 %s）' % r.get('crewMinGap'))
+
+    # —— 2026-12-15 新增：屏幕层「可分辨」断言 ——
+    # 数据层分开不等于屏幕上分得开：三维分离方向若沿视轴，投影后位移≈0，
+    # 用户看到的仍是叠在一起的光点（点不开第二个）。故必须断言屏幕距离。
+    inui = r.get('crewLabelInUI') or []
+    if inui:
+        print('FAIL %d 个人名标签被 UI 面板遮住（用户看到标签消失）：%s'
+              % (len(inui), inui[:8])); ok = False
+    else:
+        print('  ✓ %d 个人名标签全部避开 UI 面板' % r.get('crewLabelN', 0))
+    cy = r.get('crewScreenY') or [0, 0]
+    if cy[0] < 205 or cy[1] > 780:
+        print('FAIL 人群超出安全区（顶栏下 215 ~ HUD 上 771）：y=%s' % cy); ok = False
+    else:
+        print('  ✓ 人群纵向落在安全区内：y=%s' % cy)
+
+    cs = r.get('crewScreen') or {}
+    for z, v in cs.items():
+        if v.get('stuckN', 0) > 0:
+            print('FAIL 航天员视图 %s 有 %d 对天体叠在一起点不开：%s'
+                  % (z, v['stuckN'], v.get('stuck'))); ok = False
+        else:
+            print('  ✓ 航天员视图 %s：%d 人全部可逐个点开'
+                  % (z, v.get('n', 0)))
+    ss = r.get('sunScreen') or {}
+    for z, v in ss.items():
+        if v.get('stuckN', 0) > 0:
+            print('FAIL 太阳系视图 %s 有 %d 对天体叠在一起点不开：%s'
+                  % (z, v['stuckN'], v.get('stuck'))); ok = False
+        else:
+            print('  ✓ 太阳系视图 %s：%d 个天体全部可逐个点开'
+                  % (z, v.get('n', 0)))
+    l2s = r.get('l2Screen') or []
+    bad_l2 = [x for x in l2s if x.get('d', 0) < 8]
+    if bad_l2:
+        print('FAIL L2 四镜在太阳系视图仍叠在一起：%s' % bad_l2); ok = False
+    elif l2s:
+        print('  ✓ L2 四镜在太阳系视图 1000× 仍两两可分辨（最小 %d px）'
+              % min(x['d'] for x in l2s))
 
     if r.get('labelOverlapN', 0) > 0:
         print('FAIL 标签重叠 %d 组：%s' % (r.get('labelOverlapN'), r.get('labelOverlaps')))

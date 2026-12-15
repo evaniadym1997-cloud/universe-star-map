@@ -195,6 +195,57 @@ out.W4_wheel_zoom_mode={mode:modeAfter,s:await snap()};
 await ev("document.getElementById('wheelMode').click();");
 out.W5_back_to_pan=await ev("wheelMode");
 
+// ===== W6 鼠标滚轮应缩放（2026-12-15 新增）=====
+// 老毛病复发：滚轮默认恒为「平移」，鼠标用户滚轮只能平移、完全无法缩放
+//   （触控板需要平移是对的，把鼠标滚轮一并挡掉就等于「放大缩小失灵」）。
+//   现在默认「自动」：按滚轮来源分流——鼠标滚轮（deltaY 为 100 的整数倍）→ 缩放，
+//   触控板双指滑动（delta 细小）→ 平移。两种设备都必须能用。
+await ev(RESET+"try{localStorage.removeItem('cosmos_wheel_mode');}catch(e){}");
+await ev("wheelMode='auto';applyWheelMode();");
+const mouseWheel=async(dy)=>send('Input.dispatchMouseEvent',{type:'mouseWheel',x:VW/2,y:VH/2,deltaX:0,deltaY:dy,pointerType:'mouse'});
+// W6a 鼠标滚轮：deltaY=100（整数倍、像素模式）→ 缩放
+await ev(RESET);
+for(let s=0;s<6;s++){await mouseWheel(-100);await wait(30);}
+await wait(150);
+out.W6a_mousewheel_zoom=await snap();
+// W6b 触控板双指滑动：deltaY=30（细小）→ 平移，zoom 不变
+await ev(RESET);
+for(let s=0;s<8;s++){await mouseWheel(30);await wait(30);}
+await wait(150);
+out.W6b_trackpad_pan=await snap();
+// W6c 三态循环：自动 → 缩放 → 平移 → 自动
+await ev("wheelMode='auto';applyWheelMode();");
+const cyc=[];
+for(let s=0;s<4;s++){await ev("document.getElementById('wheelMode').click();");cyc.push(await ev("wheelMode"));}
+out.W6c_cycle=cyc;
+out.W6c_label=await ev("(document.getElementById('wheelModeVal')||{}).textContent");
+
+// ===== T8 覆盖层上捏合仍应缩放（2026-12-15 新增）=====
+// 老毛病复发：捏合只挂在 canvas 上，顶栏 / 视图标签页 / 图例 / 筛选条这些浮层
+//   挡住的地方双指完全无响应（死区）→ 用户表现为「双指集中某个区域放大，没反应」。
+//   现在捏合挂在 document 捕获阶段，手指落点不再影响能否缩放。
+{
+  // 桌面视口的工具条在右上角、中央列没有覆盖层 → 探测点必须在「被 UI 覆盖层挡住」
+  // 且不在可滚动面板内的位置。先扫中央列，再扫整行。
+  const probe=await ev(`(()=>{const OK=e=>e&&e.tagName!=='CANVAS'&&!e.closest('.tl-body,.sc-body,.cardBody,.results');
+    for(let y=60;y<300;y+=6){const e=document.elementFromPoint(${VW}/2,y);
+      if(OK(e))return JSON.stringify({x:${VW}/2,y:y,hit:e.id||e.className||e.tagName});}
+    for(let x=40;x<${VW}-40;x+=8){for(let y=60;y<300;y+=8){const e=document.elementFromPoint(x,y);
+      if(OK(e))return JSON.stringify({x:x,y:y,hit:e.id||e.className||e.tagName});}}
+    return null;})()`);
+  let pt=null; try{ pt=probe?JSON.parse(probe):null; }catch(e){ pt=null; }
+  if(pt){
+    await ev(RESET);
+    await touch('touchStart',[{x:pt.x-18,y:pt.y,id:31},{x:pt.x+18,y:pt.y,id:32}]);
+    await wait(60);
+    for(let s=1;s<=4;s++){await touch('touchMove',[{x:pt.x-18-30*s,y:pt.y,id:31},{x:pt.x+18+30*s,y:pt.y,id:32}]);await wait(30);}
+    await touch('touchEnd',[]);await wait(120);
+    out.T8_overlay_pinch={pt:pt,s:await snap()};
+  } else {
+    out.T8_overlay_pinch={pt:null,s:await snap()};
+  }
+}
+
 console.log(JSON.stringify(out));
 ws.close();
 '''
@@ -283,6 +334,28 @@ def run():
         check('W4 滚轮缩放模式生效', s['mode'] == 'zoom' and s['s']['zoom'] < 0.9,
               f"mode={s['mode']} zoom={s['s']['zoom']}")
         check('W5 可切回滚轮平移模式', t['W5_back_to_pan'] == 'pan', f"mode={t['W5_back_to_pan']}")
+        # —— 2026-12-15 新增：滚轮来源自动分流 ——
+        s = t.get('W6a_mousewheel_zoom')
+        check('W6a 鼠标滚轮=缩放（默认自动态）',
+              s is not None and s['zoom'] > 1.2 and abs(s['pageScale'] - 1) < .02,
+              f"zoom={s['zoom'] if s else None} page={s['pageScale'] if s else None}"
+              f"（修复前恒为 1：鼠标滚轮只能平移，放大缩小完全失灵）")
+        s = t.get('W6b_trackpad_pan')
+        check('W6b 触控板双指滑动=平移（自动态不误伤）',
+              s is not None and s['panY'] > 40 and abs(s['zoom'] - 1) < .02,
+              f"panY={s['panY'] if s else None} zoom={s['zoom'] if s else None}")
+        cyc = t.get('W6c_cycle')
+        check('W6c 滚轮三态循环（自动→缩放→平移→自动）',
+              cyc == ['zoom', 'pan', 'auto', 'zoom'], f"cycle={cyc}")
+        check('W6d 滚轮按钮显示当前态', t.get('W6c_label') in ('自动', 'Auto', '缩放', '平移', 'Zoom', 'Pan'),
+              f"label={t.get('W6c_label')}")
+        # —— 2026-12-15 新增：覆盖层上捏合不得是死区 ——
+        s = t.get('T8_overlay_pinch')
+        check('T8 浮层（顶栏等）上双指捏合仍可缩放',
+              s is not None and s.get('pt') and s['s']['zoom'] > 1.2
+              and abs(s['s']['pageScale'] - 1) < .02,
+              f"hit={s['pt']['hit'] if s and s.get('pt') else None} "
+              f"zoom={s['s']['zoom'] if s else None}（修复前恒为 1：死区）")
 
     print()
     print('结果:', 'PASS ✅' if ok else 'FAIL ❌')
