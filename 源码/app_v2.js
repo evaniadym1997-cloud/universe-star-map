@@ -10,7 +10,8 @@ const CATS=[
  {id:"station",name:"空间站",en:"Space Stations", color:"#6EE7C8"},
  {id:"probe",  name:"探测器 / 任务",en:"Probes & Missions", color:"#FF9B9B"},
  {id:"scope",  name:"望远镜 / 天文台",en:"Telescopes & Observatories", color:"#8FE3F0"},
- {id:"constellation",name:"星座",en:"Constellations", color:"#FFB8E0"}
+ {id:"constellation",name:"星座",en:"Constellations", color:"#FFB8E0"},
+ {id:"crew",   name:"中国航天员",en:"Chinese Astronauts", color:"#FFC978"}
 ];
 const CATMAP=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const COUNTRIES=[
@@ -24,7 +25,10 @@ const COUNTRIES=[
  {id:"nature",name:"自然天体",en:"Natural",color:"#AEBEC8"}
 ];
 const CTRYMAP=Object.fromEntries(COUNTRIES.map(c=>[c.id,c]));
-const D=__DATA__;
+/* 数据注入：__DATA__ 形如 {objects:[...], cn_milestones:{...}}
+   （v6 起，中国航天员档案与成就年表一并注入） */
+const D=(typeof __DATA__==="object"&&__DATA__&&Array.isArray(__DATA__.objects))?__DATA__.objects:__DATA__;
+const CN_MILESTONES=(typeof __DATA__==="object"&&__DATA__&&__DATA__.cn_milestones)?__DATA__.cn_milestones:null;
 
 /* ============================================================
    I18N
@@ -35,8 +39,8 @@ const I18N={
  stars:{zh:"颗星",en:"objects"},
  lit:{zh:"已点亮",en:"lit"},
  search:{zh:"搜索星球 / 卫星 / 空间站…",en:"Search planets / moons / stations…"},
- viewSun:{zh:"太阳系",en:"Solar System"}, viewSky:{zh:"天球",en:"Sky Map"}, viewTimeline:{zh:"时间轴",en:"Timeline"}, viewScale:{zh:"真实尺度",en:"True Scale"},
- tabSun:{zh:"太阳系",en:"System"}, tabSky:{zh:"天球",en:"Sky"}, tabTl:{zh:"时间轴",en:"Time"}, tabScale:{zh:"尺度",en:"Scale"}, tabGeo:{zh:"近地轨道",en:"Near-Earth"}, tabL2:{zh:"L2 轨道",en:"L2 Orbits"},
+ viewSun:{zh:"太阳系",en:"Solar System"}, viewSky:{zh:"天球",en:"Sky Map"}, viewTimeline:{zh:"时间轴",en:"Timeline"}, viewScale:{zh:"真实尺度",en:"True Scale"}, viewCrew:{zh:"中国航天员",en:"Chinese Astronauts"},
+ tabSun:{zh:"太阳系",en:"System"}, tabSky:{zh:"天球",en:"Sky"}, tabTl:{zh:"时间轴",en:"Time"}, tabScale:{zh:"尺度",en:"Scale"}, tabGeo:{zh:"近地轨道",en:"Near-Earth"}, tabL2:{zh:"L2 轨道",en:"L2 Orbits"}, tabCrew:{zh:"航天员",en:"Astronauts"},
  sunCore:{zh:"太阳 · 太阳系中心",en:"Sun · Centre of the Solar System"},
  random:{zh:"随机漫游",en:"Random"}, soundOn:{zh:"开",en:"On"}, soundOff:{zh:"关",en:"Off"},
  help:{zh:"玩法",en:"Guide"},
@@ -53,10 +57,12 @@ const I18N={
        en:"Earth at centre · orbits ring by real altitude, ground sites by real lat/lon · Long-press pan · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
   l2:{zh:"日地 L2 点居中（地球在左，150 万 km）· 韦布 / 罗曼 / 欧几里得走晕轨道，盖亚走李萨如轨道 · 单指长按平移 · 双指滑动平移 · 双指捏合放大到 1000× · 点击查看",
        en:"Sun-Earth L2 at centre (Earth to the left, 1.5 M km) · JWST / Roman / Euclid on halo orbits, Gaia on a Lissajous · Long-press pan · Two-finger slide = pan · Pinch zoom to 1000× · Tap to open"},
-  tl:{zh:"1957 → 今天 · 点任一行跳到该天体 · 单击返回",
-       en:"1957 → today · Tap any row to jump to that object · Click to go back"},
+  tl:{zh:"1957 → 今天 · 顶部「中国航天成就年表」逐条附权威出处 · 「中国航天员」分组可点入档案 · 点任一行跳到该天体 · 单击返回",
+       en:"1957 → today · China's space milestones with sources on top · tap the Chinese astronaut group for their profiles · Tap any row to jump to that object · Click to go back"},
   scale:{zh:"十组纵向排列 · 距离跨越约 {ORD} 个数量级、每行附权威出处 · 点任一行打开档案卡",
        en:"Ten groups · distances across ~{ORD} orders of magnitude, each with its source · Tap any row to open its card"},
+  crew:{zh:"31 名中国航天员 · 4 个同心环按批次分层（环内按首飞年份）· 单指长按平移 · 双指滑动平移 · 双指捏合放大 · 点击查看档案",
+       en:"31 Chinese astronauts · four concentric rings by batch (ordered by first flight) · Long-press pan · Two-finger slide = pan · Pinch zoom · Tap to open"},
  },
  zoomIn:{zh:"放大",en:"Zoom in"}, zoomOut:{zh:"缩小",en:"Zoom out"},
  wheelMode:{zh:"滚轮",en:"Wheel"}, wheelPan:{zh:"平移",en:"Pan"}, wheelZoom:{zh:"缩放",en:"Zoom"},
@@ -96,8 +102,8 @@ function applyLang(){
  applyTips();
  applyWheelMode();
  renderLegend(); renderFilters(); if(selected)renderCard(BYID[selected]); if(viewMode==="tl")renderTimeline(); if(viewMode==="scale")renderScale();
- try{localStorage.setItem("cosmos_lang",lang);}catch(e){}
-}
+ updateHUD();   /* 图例按当前视图过滤（crew 视图只显示航天员），重建后需重算一次 */
+ try{localStorage.setItem("cosmos_lang",lang);}catch(e){}}
 /* 提示语按当前视图切换（每个视图说明自己的中心与量纲） */
 /* 「跨越多少个数量级」由数据实算：写死的数字曾把 19.8 说成 17，与真实参数脱节 */
 function scaleOrders(){
@@ -175,6 +181,7 @@ yaw=tYaw=SUN_YAW; pitch=tPitch=SUN_PITCH;
 function coord(o){
  if(viewMode==="geo"&&o.geo)return [o.geo.x,o.geo.y,o.geo.z];
  if(viewMode==="l2"&&o.l2)return [o.l2.x,o.l2.y,o.l2.z];
+ if(viewMode==="crew"&&o.phys&&o.phys.frame==="crew")return [o.phys.x,o.phys.y,o.phys.z];
  if(viewMode==="sun"&&o.helio)return [o.helio.hx,o.helio.hy,o.helio.hz];
  return [o.x||0,o.y||0,o.z||0];
 }
@@ -448,6 +455,91 @@ function drawL2Scene(t){
   ctx.strokeStyle=hexA(col,.5); ctx.lineWidth=1.4; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
  });
 }
+/* ============================================================
+   中国航天员视图（crew 坐标系）
+   原点 = 中国空间站所在的「中国航天」团簇中心；4 个同心环 = 4 个批次，
+   环内按首次飞行年份顺时针排列。各批次用不同色环标出，
+   环半径与弧长均按人数自适应，保证任意两人在数据层互不重合。
+   ============================================================ */
+const CREW_BATCH_COLOR={1:"#FFD98A",2:"#7EC8FF",3:"#C9A7FF",4:"#FF9B9B"};
+const CREW_BATCH_EN={1:"Batch 1 · 1998",2:"Batch 2 · 2010",3:"Batch 3 · 2020",4:"Batch 4 · 2024"};
+const CREW_BATCH_ZH={1:"第一批 · 1998",2:"第二批 · 2010",3:"第三批 · 2020",4:"第四批 · 2024"};
+function drawCrewScene(t){
+ const crew=D.filter(o=>o.cat==="crew"&&visible(o));
+ /* 批次环：按 phys.ring_r 去重后画圆环 */
+ const rings=[...new Set(crew.map(o=>o.phys.ring_r))].sort((a,b)=>a-b);
+ rings.forEach(r=>{
+  ctx.beginPath(); let started=false;
+  for(let k=0;k<=180;k++){
+   const a=k/180*6.2832;
+   const q=projectXYZ(r*Math.cos(a),r*Math.sin(a),0,yaw,pitch,zoom,panX,panY);
+   if(q.z>1.4){started=false;continue;}
+   if(!started){ctx.moveTo(q.x,q.y);started=true;}else ctx.lineTo(q.x,q.y);
+  }
+  ctx.strokeStyle="rgba(255,201,120,.20)"; ctx.lineWidth=1; ctx.setLineDash([3,6]); ctx.stroke(); ctx.setLineDash([]);
+ });
+ /* 批次标签：画在环的【右侧外留白区】，按批次纵向排开，带半透明底衬。
+    画在环上（90° 或起点）都会与航天员人名标签叠字——
+    此前「第三批·2020」正好压住「张陆」。外留白区永远没有人名。 */
+ const byB={};
+ crew.forEach(o=>{(byB[o.phys.batch]=byB[o.phys.batch]||[]).push(o);});
+ const maxR=Math.max(...Object.keys(byB).map(bk=>byB[bk][0].phys.ring_r));
+ const bks=Object.keys(byB).sort();
+ /* 窄屏时 3D 投影位置会把批次标签挤到边缘、互相重叠且超出视口，
+    改为在画布左上角竖排一份固定清单（始终完整可见）。 */
+ const narrow=W<760;
+ bks.forEach((bk,i)=>{
+  const o=byB[bk][0];
+  const nm=lang==="en"?CREW_BATCH_EN[bk]:CREW_BATCH_ZH[bk];
+  ctx.font="600 10.5px var(--font,system-ui)"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  const tw=ctx.measureText(nm).width;
+  if(narrow){
+   const x=Math.min(W-14,Math.max(14+tw/2,64)), y=262+i*20;
+   ctx.fillStyle="rgba(8,18,28,.82)";
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(x-tw/2-7,y-9,tw+14,18,9);else ctx.rect(x-tw/2-7,y-9,tw+14,18);
+   ctx.fill();
+   ctx.fillStyle=hexA(CREW_BATCH_COLOR[bk],.95);
+   ctx.fillText(nm,x,y);
+   return;
+  }
+  /* 外留白区：x = maxR + 0.17，y 按批次序号错开（-0.10、0、+0.10…） */
+  const off=(i-(bks.length-1)/2)*0.115;
+  let q=projectXYZ(maxR+0.17,off,0,yaw,pitch,zoom,panX,panY);
+  if(q.z>1.4)return;
+  /* 若右侧放不下（窄屏），自动翻到左侧——此前标签被屏幕右缘裁掉一半 */
+  if(q.x+tw/2+10>W){
+   const q2=projectXYZ(-(maxR+0.17),off,0,yaw,pitch,zoom,panX,panY);
+   if(q2.z<=1.4)q=q2;
+  }
+  if(q.x-tw/2-10<0)return;
+  ctx.fillStyle="rgba(8,18,28,.78)";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(q.x-tw/2-7,q.y-9,tw+14,18,9);else ctx.rect(q.x-tw/2-7,q.y-9,tw+14,18);
+  ctx.fill();
+  ctx.fillStyle=hexA(CREW_BATCH_COLOR[bk],.95);
+  ctx.fillText(nm,q.x,q.y);
+ });
+}
+/* 中心：天宫空间站（中国空间站）——31 名航天员的「家」 */
+function drawCrewHub(t){
+ const q=projectXYZ(0,0,0,yaw,pitch,zoom,panX,panY);
+ if(q.z>1.4)return;
+ const eR=Math.min(W,H)*.042;
+ const g0=ctx.createRadialGradient(q.x-eR*.22,q.y-eR*.22,2,q.x,q.y,eR);
+ g0.addColorStop(0,"rgba(140,215,255,.60)");
+ g0.addColorStop(.6,"rgba(40,120,200,.44)");
+ g0.addColorStop(1,"rgba(20,70,140,.30)");
+ ctx.fillStyle=g0; ctx.beginPath(); ctx.arc(q.x,q.y,eR,0,6.2832); ctx.fill();
+ ctx.strokeStyle="rgba(150,210,255,.5)"; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(q.x,q.y,eR,0,6.2832); ctx.stroke();
+ /* 空间站展开的「T」字剪影 */
+ ctx.strokeStyle="rgba(190,228,255,.75)"; ctx.lineWidth=1.6;
+ ctx.beginPath();
+ ctx.moveTo(q.x-eR*.52,q.y); ctx.lineTo(q.x+eR*.52,q.y);
+ ctx.moveTo(q.x,q.y); ctx.lineTo(q.x,q.y-eR*.55);
+ ctx.stroke();
+ pushLabel(lang==="en"?"TIAN GONG SPACE STATION":"中国空间站 · 天宫",q.x,q.y+eR+15,1,"rgba(190,228,255,.98)",{gap:14});
+}
 /* 层级连线：卫星→母行星、近地天体→地球 */
 function drawHierarchy(pts){
  const byid=BYID;
@@ -584,7 +676,14 @@ function flushLabels(){
  labelQueue.length=0;
 }
 function drawStars(t,pts){
- const order=[...D].filter(o=>visible(o)&&o.id!=="sun"&&!(viewMode==="geo"&&!o.geo)&&!(viewMode==="l2"&&!o.l2)).sort((a,b)=>(pts[b.id]?.z??0)-(pts[a.id]?.z??0));
+ /* 视图可见性：几何视图只显示属于该坐标系的对象。
+    crew（航天员）有独立坐标系，只在「中国航天员」视图出现；
+    反之 crew 视图只显示 crew，不混入天体。 */
+ const order=[...D].filter(o=>visible(o)&&o.id!=="sun"
+   &&!(viewMode==="geo"&&!o.geo)&&!(viewMode==="l2"&&!o.l2)
+   &&!(viewMode==="crew"&&o.cat!=="crew")
+   &&!(viewMode!=="crew"&&o.cat==="crew"))
+  .sort((a,b)=>(pts[b.id]?.z??0)-(pts[a.id]?.z??0));
  for(const o of order){
   const p=pts[o.id]; if(!p||p.z>1.25)continue;
   const col=CATMAP[o.cat].color;
@@ -610,8 +709,8 @@ function drawStars(t,pts){
    ctx.beginPath(); ctx.arc(p.x,p.y,R0*3+5+Math.sin(t*3)*2,0,6.28); ctx.stroke();
   }
   /* 名称标签交给统一避让系统排布（见 labelQueue / flushLabels）
-     L2 视图只有 4 个天体，名称始终显示，不必等放大到 1.15× */
-  if((viewMode==="l2"||zoom>=1.15)&&p.x>-60&&p.x<W+60&&p.y>0&&p.y<H){
+     L2 视图与 crew 视图对象数很少，名称始终显示，不必等放大到 1.15× */
+  if((viewMode==="l2"||viewMode==="crew"||zoom>=1.15)&&p.x>-60&&p.x<W+60&&p.y>0&&p.y<H){
    const nm=lang==="en"?(o.en||o.n):o.n;
    /* 地面台站贴在地球表面，标签向外偏移，避免压住地球本体 */
    const off=(viewMode==="geo"&&o.geo&&o.geo.alt_km<=0)?22:0;
@@ -649,11 +748,15 @@ function loop(now){
  if(viewMode==="sun")drawOrbits(now/1000);
  if(viewMode==="geo")drawGeoOrbits(now/1000);
  if(viewMode==="l2")drawL2Scene(now/1000);
+ if(viewMode==="crew")drawCrewScene(now/1000);
  const pts={}; D.forEach(o=>{pts[o.id]=project(o);});
  if(viewMode==="sun"){ drawHierarchy(pts); drawSun(now/1000); }
  else if(viewMode==="geo"){ drawEarthMarker(now/1000); }
+ else if(viewMode==="crew"){ drawCrewHub(now/1000); }
  else if(viewMode!=="l2") drawLinks(pts);
- if(viewMode!=="geo"&&viewMode!=="l2")drawConstellations(now/1000);
+ /* 星座只在日心/天球视图绘制：crew 视图有自己的坐标系，
+    画天球星座会把连线拉过航天员环，视觉上像是错乱的连线。 */
+ if(viewMode!=="geo"&&viewMode!=="l2"&&viewMode!=="crew")drawConstellations(now/1000);
  drawStars(now/1000,pts); flushLabels(); drawParticles();
  /* 倍率指示器每帧刷新 */
  const zl=document.getElementById("zoomLvl");
@@ -891,6 +994,8 @@ function select(o){
  /* 日心视图里 L2 层的四台望远镜落在同一个点（物理上确实同处 L2），
     放大也分不开——所以点中它们时自动切到独立的 L2 视图，而不是把用户卡在原地 */
  else if(viewMode==="sun"&&o.l2)switchView("l2");
+ /* 航天员同理：他们有自己的 crew 坐标系，在日心视图里落点重合 */
+ else if(viewMode==="sun"&&o.cat==="crew")switchView("crew");
  selected=o.id; selectedIndex.cache=null;
  flyTo(o); sfxWhoosh(); renderCard(o);
  card.classList.add("on"); cardOpen=true;
@@ -974,8 +1079,17 @@ function updateHUD(){
  if(zm)zm.textContent="/ ×"+ZOOM_MAX;
  document.querySelectorAll("#legend .chip").forEach(el=>{
   const id=el.dataset.id;
+  /* 图例只列出当前视图里真实存在的分类：
+     crew 视图只有航天员，其他视图没有航天员——
+     否则会出现 9 个分类全是 0/0 的空图例。 */
+  const inView=(viewMode==="crew")?(id==="crew"):(id!=="crew");
+  el.style.display=inView?"":"none";
+  if(!inView)return;
   el.querySelector(".n").textContent=D.filter(o=>o.cat===id&&o.lit).length+"/"+D.filter(o=>o.cat===id).length;
  });
+ /* crew 视图的图例改为底部横排：左侧竖排会压住航天员姓名与标签 */
+ const _lg=document.querySelector(".legend");
+ if(_lg) _lg.classList.toggle("lg-crew",viewMode==="crew");
 }
 function renderLegend(){
  const legend=document.getElementById("legend"); legend.innerHTML="";
@@ -986,6 +1100,20 @@ function renderLegend(){
   el.onclick=()=>{ if(hidden.has(c.id))hidden.delete(c.id);else hidden.add(c.id); el.classList.toggle("off",hidden.has(c.id)); if(selected&&!visible(BYID[selected]))closeCard(); updateHUD(); if(viewMode==="tl")renderTimeline(); };
   legend.appendChild(el);
  });
+ /* 移动端：图例竖排会挡住左侧一整片星点（旧版实测 24 个天体点不到）。
+    改为可折叠抽屉：默认收起成一条手柄（只占一行，不遮任何星点），
+    点手柄展开完整分类列表，再点收起。 */
+ const hnd=document.createElement("button");
+ hnd.className="legend-handle"; hnd.type="button";
+ hnd.innerHTML=`<span class="lh-dot"></span><span class="lh-t">${lang==="en"?"Legend":"图例"}</span><span class="lh-arrow">▾</span>`;
+ hnd.onclick=()=>{
+  const open=legend.classList.toggle("open");
+  hnd.classList.toggle("on",open);
+  hnd.querySelector(".lh-arrow").textContent=open?"▴":"▾";
+  sfxClick();
+ };
+ legend.appendChild(hnd);
+ legend.classList.toggle("open",false);
 }
 function renderFilters(){
  const box=document.getElementById("filters"); box.innerHTML="";
@@ -1022,8 +1150,8 @@ const tl=document.getElementById("tl"),tlBody=document.getElementById("tlBody");
 const sc=document.getElementById("sc"),scBody=document.getElementById("scBody");
 function switchView(mode){
  viewMode=mode;
- const isTl=mode==="tl", isSc=mode==="scale", isGeo=mode==="geo", isL2=mode==="l2",
-       isCanvas=(mode==="sky"||mode==="sun"||isGeo||isL2), isSun=mode==="sun";
+ const isTl=mode==="tl", isSc=mode==="scale", isGeo=mode==="geo", isL2=mode==="l2", isCrew=mode==="crew",
+       isCanvas=(mode==="sky"||mode==="sun"||isGeo||isL2||isCrew), isSun=mode==="sun";
  tl.classList.toggle("on",isTl); sc.classList.toggle("on",isSc);
  cv.style.display=isCanvas?"block":"none";
  document.querySelectorAll(".vtab").forEach(b=>b.classList.toggle("on",b.dataset.view===mode));
@@ -1050,7 +1178,17 @@ function switchView(mode){
  }
  if(isTl){ closeCard(); renderTimeline(); }
  if(isSc){ closeCard(); renderScale(); }
+ if(isCrew){
+  /* 中国航天员视图：原点 = 中国空间站所在的「中国航天」团簇中心，
+     4 个同心环按批次分层（环内按首飞年份顺时针）。
+     31 人若与中国空间站等天体共用日心坐标系就会在数据层重叠——
+     放大再多倍也分不开、点不开；故单独一套坐标系。 */
+  closeCard();
+  tYaw=0.30; tPitch=-0.36; tZoom=1.55; tPanX=Math.min(120,Math.max(0,W*0.06)); tPanY=0;
+  yaw=tYaw; pitch=tPitch; zoom=tZoom; panX=tPanX; panY=tPanY;
+ }
  applyTips();
+ updateHUD();   /* 视图切换后图例的「当前视图过滤」需重算 */
 }
 ["sun","sky","tl","scale"].forEach(v=>{
  const b=document.getElementById("v"+v[0].toUpperCase()+v.slice(1));
@@ -1133,12 +1271,30 @@ function renderScale(){
 function renderTimeline(){
  const arr=D.filter(visible);
  const isNatural=o=>o.cat==="planet"||o.cat==="moon"||o.cat==="star";
- const years=[...new Set(arr.filter(o=>o.year>0&&!isNatural(o)).map(o=>o.year))].sort((a,b)=>a-b);
+ /* 航天员有自己的坐标系与档案，不混进「按年分组的天体」里，
+    单独成组列出（点击进入 crew 视图查看档案）。 */
+ const isCrew=o=>o.cat==="crew";
+ const years=[...new Set(arr.filter(o=>o.year>0&&!isNatural(o)&&!isCrew(o)).map(o=>o.year))].sort((a,b)=>a-b);
  const ancient=arr.filter(isNatural);
+ const crew=arr.filter(isCrew);
  let html="";
+ /* —— 中国航天成就年表（独立权威年表，逐条附出处）—— */
+ if(CN_MILESTONES&&(countryFilter==="all"||countryFilter==="cn")){
+  const ms=CN_MILESTONES.items;
+  html+=`<div class="tl-group tl-cn"><div class="tl-year">${lang==="en"?"China":"中国"}<small>${lang==="en"?"SPACE MILESTONES":"航天成就年表"}</small></div><div class="tl-dot" style="background:#FF8E8E;box-shadow:0 0 14px #FF8E8E"></div><div class="tl-items tl-ms">`;
+  ms.forEach(m=>{
+   html+=`<div class="tl-msitem" data-y="${m.y}"><div class="t"><i style="background:#FF8E8E"></i>${m.y} · ${lang==="en"?m.te:m.t}</div><div class="d">${lang==="en"?m.de:m.d}</div><div class="s">${lang==="en"?"SOURCE":"出处"}：${m.s}</div></div>`;
+  });
+  html+="</div></div>";
+ }
  if(ancient.length){
   html+=`<div class="tl-group tl-ancient"><div class="tl-year">${lang==="en"?"Nature":"远古"}<small>${lang==="en"?"NATURAL BODIES":"自然天体"}</small></div><div class="tl-dot" style="background:#AEBEC8;box-shadow:0 0 14px #AEBEC8"></div><div class="tl-items">`;
   ancient.forEach(o=>html+=tlItem(o));
+  html+="</div></div>";
+ }
+ if(crew.length){
+  html+=`<div class="tl-group tl-crew"><div class="tl-year">${lang==="en"?"Crew":"航天员"}<small>${crew.length} ${lang==="en"?"astronauts":"位中国航天员"}</small></div><div class="tl-dot" style="background:#FFC978;box-shadow:0 0 14px #FFC978"></div><div class="tl-items">`;
+  crew.forEach(o=>html+=tlItem(o));
   html+="</div></div>";
  }
  years.forEach(y=>{
@@ -1155,9 +1311,16 @@ function renderTimeline(){
 function tlItem(o){
  const c=CTRYMAP[o.country],cat=CATMAP[o.cat];
  const nm=lang==="en"?o.en:o.n, sub=lang==="en"?o.n:o.en;
-  const cn=lang==="en"?c.en:c.name, ct=lang==="en"?cat.en:cat.name;
-  const yr=o.year&&o.cat!=="planet"&&o.cat!=="moon"?` · ${o.year}`:"";
-  return `<div class="tl-item" data-id="${o.id}"><div class="t"><i style="background:${c.color}"></i>${nm}${o.lit?" ★":""}</div><div class="e">${sub}</div><div class="c">${cn} · ${ct}${yr}</div></div>`;
+ const cn=lang==="en"?c.en:c.name, ct=lang==="en"?cat.en:cat.name;
+ /* 航天员条目：额外标注批次与飞行次数（点击进入 crew 视图看档案） */
+ if(o.cat==="crew"){
+  const bk=o.crew.batch, role=lang==="en"?o.crew.role_en:o.crew.role;
+  const bt=lang==="en"?CREW_BATCH_EN[bk]:CREW_BATCH_ZH[bk];
+  const fl=lang==="en"?`${o.crew.flights} flight${o.crew.flights>1?"s":""}`:`飞行 ${o.crew.flights} 次`;
+  return `<div class="tl-item tl-crewitem" data-id="${o.id}"><div class="t"><i style="background:${cat.color}"></i>${nm}${o.lit?" ★":""}</div><div class="e">${sub}</div><div class="c">${bt} · ${role} · ${fl}</div></div>`;
+ }
+ const yr=o.year&&o.cat!=="planet"&&o.cat!=="moon"?` · ${o.year}`:"";
+ return `<div class="tl-item" data-id="${o.id}"><div class="t"><i style="background:${c.color}"></i>${nm}${o.lit?" ★":""}</div><div class="e">${sub}</div><div class="c">${cn} · ${ct}${yr}</div></div>`;
 }
 
 /* ============================================================

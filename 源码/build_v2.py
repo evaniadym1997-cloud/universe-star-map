@@ -5,12 +5,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 tpl = (ROOT/'template_v2.html').read_text(encoding='utf-8')
-data = json.load(open(ROOT/'data_v5.json', encoding='utf-8'))
+_v6 = json.load(open(ROOT/'data_v6.json', encoding='utf-8'))
+# v6：主数据 + 中国航天员档案 + 中国航天成就年表
+data = _v6['objects']
+cn_milestones = _v6['cn_milestones']
 app = (ROOT/'app_v2.js').read_text(encoding='utf-8')
 protect = Path('/Users/evania/WorkBuddy/2026-11-16-14-48-41/leo3d/protect.js').read_text(encoding='utf-8')
 
-data_js = 'const DATA_INJECT=' + json.dumps(data, ensure_ascii=False, separators=(',',':')) + ';'
-app = app.replace('const D=__DATA__;', 'const D=DATA_INJECT;')
+data_js = ('const DATA_INJECT=' + json.dumps({'objects': data, 'cn_milestones': cn_milestones},
+                                           ensure_ascii=False, separators=(',', ':')) + ';')
+app = app.replace('__DATA__', 'DATA_INJECT')
+assert '__DATA__' not in app, 'data placeholder not substituted'
 assert 'DATA_INJECT' in app
 
 out = tpl.replace('/*__DATA__*/', data_js + '\n' + app)
@@ -19,7 +24,7 @@ out = out.replace('/*__PROTECT__*/', protect)
 # 自检
 assert out.count('E.D.STUDIO') >= 2, 'watermark missing'
 assert 'Produced by E.D.STUDIO' in out
-assert len(data) == 79, 'expected 79 objects (62 v4 incl. sun + 8 extra-solar + 9 constellations)'
+assert len(data) == 110, 'expected 110 objects (79 celestial + 31 Chinese astronauts)'
 assert data[0]['id'] == 'sun' and data[0]['helio']['hr'] == 0
 assert sum(1 for o in data if o['cat']=='constellation') == 9
 assert sum(1 for o in data if o['phys']['frame']=='sky') == 8
@@ -59,6 +64,8 @@ assert 'L2_EARTH_X=-1.5' in out, 'L2 earth anchor missing'
 def _coords(o):
     if o.get('geo'):  return (o['geo']['x'], o['geo']['y'], o['geo']['z'])
     if o.get('l2'):   return (o['l2']['x'], o['l2']['y'], o['l2']['z'])
+    if o.get('phys') and o['phys'].get('frame')=='crew':
+        return (o['phys']['x'], o['phys']['y'], o['phys']['z'])
     if o.get('helio'):return (o['helio']['hx'], o['helio']['hy'], o['helio']['hz'])
     return None
 _byframe={}
@@ -99,6 +106,54 @@ assert '40.7' in _A['artemis2']['d'] or '252,756' in ''.join(_A['artemis2']['f']
     'Artemis II must carry the human distance record'
 # 月球网关已于 2026-03-24 被 NASA 取消，绝不能当成在轨空间站收录
 assert 'gateway' not in _A, 'Gateway was cancelled by NASA in 2026-03; must not be listed as an orbiting station'
+# ---------- 中国载人航天：航天员档案 + 成就年表护栏 ----------
+# 官方口径（cmse.gov.cn，2026-11-25 神舟二十四号发射后）：
+# 「已有 31 名中国航天员、1 名外籍航天员，共 50 人次进入太空执行飞行任务」
+_CREW=[o for o in data if o['cat']=='crew']
+assert len(_CREW)==31, 'expected 31 Chinese astronauts, got '+str(len(_CREW))
+assert sum(o['crew']['flights'] for o in _CREW)==49, 'Chinese person-missions must be 49 (+1 foreign = 50)'
+assert len({o['id'] for o in _CREW})==31, 'duplicate crew id'
+assert len({o['n'] for o in _CREW})==31, 'duplicate crew name'
+# 每位航天员必须有完整中英双语档案 + 机构归属 + 批次/类型/任务
+for _c in _CREW:
+    assert _c['d'] and _c['dEn'], _c['id']+' missing bilingual description'
+    assert _c['fun'] and _c['funEn'], _c['id']+' missing bilingual fun fact'
+    assert len(_c['f'])>=4 and len(_c['fEn'])>=4, _c['id']+' facts too few'
+    assert _c['origin']['zh'] and _c['origin']['en'], _c['id']+' missing origin/agency'
+    assert _c['crew']['batch'] in (1,2,3,4), _c['id']+' bad batch'
+    assert _c['crew']['role'] and _c['crew']['missions'], _c['id']+' missing role/missions'
+    assert _c['year']>=2003 and _c['year']<=2026, _c['id']+' bad year'
+    assert 'cmse.gov.cn' in _c['phys']['src'] or 'cnsa.gov.cn' in _c['phys']['src'], _c['id']+' missing source'
+# 四批次齐全（官方：共选拔四批航天员）
+assert sorted({o['crew']['batch'] for o in _CREW})==[1,2,3,4], 'all four astronaut batches must be present'
+# 首位进入太空者必须是杨利伟（2003 神舟五号）
+assert next(o for o in _CREW if o['crew']['first_year']==2003)['id']=='yangliwei', \
+    'first astronaut in space must be Yang Liwei (2003)'
+# 首飞最晚的必须是 2026 年首批飞天的神舟二十三/二十四号乘组
+assert max(o['crew']['first_year'] for o in _CREW)==2026, 'latest first flight year must be 2026'
+# 成就年表：24 条、逐年递增、每条附权威出处
+_MS=cn_milestones['items']
+assert len(_MS)==24, 'expected 24 China milestones, got '+str(len(_MS))
+assert [m['y'] for m in _MS]==sorted(m['y'] for m in _MS), 'milestones must be sorted by year'
+assert len({m['y'] for m in _MS})==len(_MS), 'duplicate milestone year'
+assert _MS[0]['y']==1956 and _MS[-1]['y']==2026, 'milestone year range must be 1956-2026'
+for _m in _MS:
+    assert _m['t'] and _m['te'] and _m['d'] and _m['de'], 'milestone '+str(_m['y'])+' missing bilingual content'
+    assert _m['s'], 'milestone '+str(_m['y'])+' missing source'
+# 关键里程碑必须在场（事实性锚点）
+_msy={m['y']:(m['t']+' '+m['d']) for m in _MS}
+for _y,_kw in [(1970,'东方红一号'),(2003,'神舟五号'),(2011,'交会对接'),(2019,'嫦娥四号'),
+               (2020,'嫦娥五号'),(2021,'空间站'),(2024,'嫦娥六号'),(2025,'应急发射'),(2026,'神舟二十四号')]:
+    assert any(_kw in t for t in _msy.values()), 'missing milestone '+str(_y)+' '+_kw
+# 前端护栏：crew 独立坐标系 / 独立视图 / 时间轴分组
+for _g in ['function drawCrewScene','function drawCrewHub','CREW_BATCH_COLOR',
+           'viewMode==="crew"&&o.phys&&o.phys.frame==="crew"',
+           '!(viewMode==="crew"&&o.cat!=="crew")','!(viewMode!=="crew"&&o.cat==="crew")',
+           'id="vCrew"','data-view="crew"','tabCrew','CN_MILESTONES','tl-msitem',
+           'viewMode==="crew"||zoom>=1.15']:
+    assert _g in out, 'crew guard missing: '+_g
+# 航天员不得出现在日心/近地/L2/真实尺度视图里
+assert 'f:o=>o.phys.frame==="crew"' not in out, 'crew must not appear in the true-scale view'
 # 宇宙尺度保序：可观测宇宙边界必须比银心远，银心比比邻星远
 hr={o['id']:o['helio']['hr'] for o in data}
 assert hr['proxima'] < hr['galactic_center'] < hr['andromeda'] < hr['observable_edge']

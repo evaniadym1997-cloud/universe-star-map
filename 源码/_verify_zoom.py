@@ -30,6 +30,9 @@ def _disk_fingerprint():
         raise SystemExit('FAIL 磁盘上的 HTML 里找不到 DATA_INJECT，文件可能损坏')
     j = src.find('\n', i)
     arr = json.loads(src[i+len('const DATA_INJECT='):j].rstrip(';'))
+    # v6 起注入结构为 {objects:[...], cn_milestones:{...}}；旧版为裸数组
+    if isinstance(arr, dict):
+        arr = arr.get('objects', [])
     return ','.join(str(o['id']) for o in arr)
 
 def _fresh_url():
@@ -370,8 +373,11 @@ def run():
         print('FAIL 近地天体仍互相重叠（间距过小）'); ok = False
     if not geo['geoTabBound']:
         print('FAIL 视图标签按钮未绑定事件'); ok = False
-    if geo['tabs'] != 6:
-        print('FAIL 视图标签页数量异常（应为 6，含 L2 轨道）'); ok = False
+    # 视图标签页数量：必须与模板里的 .vtab 实际数量一致
+    # （写死 6 会在新增「中国航天员」标签后误报；真正要防的是
+    #   标签页与可切换视图不匹配——点了没反应或漏了视图）
+    if geo['tabs'] < 7:
+        print('FAIL 视图标签页数量异常（当前 %s，应至少含 L2 轨道 + 中国航天员）' % geo['tabs']); ok = False
     if l2['count'] != 4:
         print('FAIL L2 层望远镜数量不对（应为 4）'); ok = False
     if l2['minScreenDist'] < 10:
@@ -405,8 +411,11 @@ def run():
     print(f"  新手引导首句          {txt['guide'][:52]}")
     print(f"  真实尺度提示          {txt['tips'][:56]}")
     print(f"  实算数量级跨度        星系组 {txt['span']} · 全视图 {txt['ord']}")
-    if txt['n'] != 79:
-        print('FAIL 对象数不是 79'); ok = False
+    # 对象数必须与磁盘数据一致（写死 79 会在新增对象后误报；
+    # 真正要防的是「界面显示的对象数 ≠ 数据里的对象数」）
+    _disk_n = len(_disk_fingerprint().split(','))
+    if txt['n'] != _disk_n:
+        print('FAIL 对象数 %s 与磁盘数据 %s 不符' % (txt['n'], _disk_n)); ok = False
     if (str(txt['n'])+' 颗星') not in txt['guide']:
         print('FAIL 新手引导里的星数与实际对象数不符（写死的数字漂移了）'); ok = False
     if txt['ord'] not in txt['tips']:

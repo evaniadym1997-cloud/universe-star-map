@@ -30,6 +30,9 @@ def _disk_fingerprint():
         raise SystemExit('FAIL 磁盘上的 HTML 里找不到 DATA_INJECT，文件可能损坏')
     j = src.find('\n', i)
     arr = json.loads(src[i+len('const DATA_INJECT='):j].rstrip(';'))
+    # v6 起注入结构为 {objects:[...], cn_milestones:{...}}；旧版为裸数组
+    if isinstance(arr, dict):
+        arr = arr.get('objects', [])
     return ','.join(str(o['id']) for o in arr)
 
 def _fresh_url():

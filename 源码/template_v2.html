@@ -58,6 +58,20 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 
 /* ---------- legend ---------- */
 .legend{position:absolute;left:26px;top:50%;transform:translateY(-40%);display:flex;flex-direction:column;gap:8px;z-index:5}
+/* 图例折叠手柄：移动端默认收起，避免竖排图例挡住左侧一整片星点 */
+.legend-handle{display:none;align-items:center;gap:7px;width:100%;padding:5px 11px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(10,21,36,.72);color:var(--ink);
+  font-size:11px;font-family:var(--font);cursor:pointer;backdrop-filter:blur(8px)}
+.legend-handle .lh-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 7px var(--mint)}
+.legend-handle .lh-arrow{margin-left:auto;font-size:10px;color:var(--muted)}
+.legend-handle.on .lh-arrow{color:var(--mint)}
+/* crew 视图：图例改为顶部横排，避免左侧竖排压住航天员姓名 */
+.legend.lg-crew{left:26px;right:26px;top:auto;bottom:118px;transform:none;flex-direction:row;flex-wrap:wrap;gap:7px}
+@media(max-width:760px){
+  /* crew 视图图例：crew 视图的图例只有「中国航天员」一项，
+     同样贴在顶部控制区下方（不侵入画面中央）。 */
+  .legend.lg-crew{left:10px;right:auto;top:274px;bottom:auto;flex-direction:row;gap:5px}
+}
 .chip{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(10,21,36,.55);color:var(--ink);font-size:12px;cursor:pointer;backdrop-filter:blur(8px);transition:.18s}
 .chip:hover{border-color:rgba(255,255,255,.28)}
 .chip.off{opacity:.3}
@@ -153,6 +167,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .tl-item .e{font-size:10px;color:var(--muted);margin-top:3px;letter-spacing:.4px}
 .tl-item .c{font-size:9.5px;color:#8FA6B4;margin-top:6px}
 .tl-ancient .tl-year{font-size:15px;color:#AEBEC8;line-height:1.3}
+/* 中国航天成就年表：每条含年份、事件、说明与权威出处 */
+.tl-ms{display:flex;flex-direction:column;gap:9px;max-width:760px}
+.tl-msitem{padding:11px 14px;border-radius:13px;border:1px solid rgba(255,142,142,.24);background:rgba(40,20,26,.55);cursor:default;transition:.18s}
+.tl-msitem:hover{border-color:rgba(255,142,142,.55);background:rgba(60,26,34,.6)}
+.tl-msitem .t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;color:#FFD9D9}
+.tl-msitem .t i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.tl-msitem .d{font-size:11.5px;line-height:1.62;color:#C9D6DF;margin-top:6px}
+.tl-msitem .s{font-size:9.5px;color:#8FA6B4;margin-top:7px;letter-spacing:.3px}
+/* 航天员条目：批次色标 */
+.tl-crewitem .t i{background:var(--mint) !important}
+.tl-crew .tl-year{font-size:15px;color:#FFC978;line-height:1.3}
 
 /* ---------- true-scale view ---------- */
 .sc{position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 50% 12%,#0C1D30,#04070E 76%);display:none;flex-direction:column;padding:16px 0 0}
@@ -202,8 +227,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
   .vtab{height:30px;min-width:30px;padding:0 7px;font-size:12px}
   .vtab span{display:none}
   .filters{top:auto;bottom:118px;left:10px;right:10px;gap:5px}
+  /* 移动端布局（2026-12-15 修复）：
+     国家筛选条原本固定在 bottom:118px，与底部提示语压盖（实测 filters 669-726
+     vs tips 687-713）；上移到 top:150 又盖住工具条/视图标签页；再上移到 top:210
+     则正好占住 (195,250) 这条常用双指捏合带——CDP 真实捏合测试因此完全失效
+     （触摸落在 fchip 上，canvas 收不到事件，缩放恒为 1）。
+     最终方案：筛选条横向单行、靠左、可横向滚动，贴在工具条下方 top:210，
+     但宽度只占左侧一小块；双指捏合常用区（画面中部）完全让给星图。
+     图例手柄紧随其后一行，同样靠左。 */
+  .filters{bottom:auto;top:210px;right:auto;max-width:min(62vw,300px);
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .filters::-webkit-scrollbar{display:none}
+  .filters .fchip{flex:0 0 auto}
+  .legend.lg-crew{left:10px;right:10px;top:268px;bottom:auto;flex-direction:row;gap:5px}
   .filters .fchip{padding:5px 9px;font-size:10px}
   .legend{left:8px;top:44%;gap:5px}
+  /* 移动端：图例改为可折叠抽屉。旧版竖排图例挡住左侧 24 个可点天体（旧版实测），
+     现在默认收起成一条手柄（贴在顶部控制区，不侵入画面中央），点开才展开列表。 */
+  .legend{left:10px;right:auto;top:274px;transform:none;flex-direction:row;flex-wrap:nowrap;gap:4px;align-items:flex-start;max-width:min(62vw,300px)}
+  .legend .chip{display:none}
+  .legend.open{position:absolute;left:10px;top:302px;width:min(300px,72vw);flex-wrap:wrap;
+    background:rgba(8,16,26,.92);border-radius:14px;padding:8px;gap:5px}
+  .legend.open .chip{display:flex;padding:4px 8px;font-size:9.5px;gap:5px;background:rgba(10,21,36,.62)}
+  .legend.open .chip .n{font-size:8.5px}
+  .legend-handle{display:flex;width:auto;max-width:132px}
+  .legend.lg-crew{top:274px}
   .pad{right:8px;top:42%;grid-template-columns:42px;grid-template-rows:42px}
   .pad.on{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
   .pad-btn{width:42px;height:42px;font-size:16px}
@@ -255,6 +304,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
         <button class="vtab" id="vGeo" data-view="geo" title="近地轨道">🛰 <span data-i18n="tabGeo">近地</span></button>
         <button class="vtab" id="vL2" data-view="l2" title="日地 L2 轨道">◉ <span data-i18n="tabL2">L2 轨道</span></button>
         <button class="vtab" id="vTl" data-view="tl" title="时间轴">▤ <span data-i18n="tabTl">时间轴</span></button>
+        <button class="vtab" id="vCrew" data-view="crew" title="中国航天员">👨‍🚀 <span data-i18n="tabCrew">航天员</span></button>
         <button class="vtab" id="vScale" data-view="scale" title="真实尺度">⌖ <span data-i18n="tabScale">尺度</span></button>
       </div>
       <button class="btn" id="langBtn" title="语言">中 / EN</button>
